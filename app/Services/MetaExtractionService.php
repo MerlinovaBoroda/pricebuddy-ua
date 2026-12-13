@@ -244,7 +244,7 @@ class MetaExtractionService
             $config = $this->healPreview($url, null, $autoCreateStore->getHtml(), $heal, $budget, $outcome);
 
             if ($config !== null) {
-                $attributes = AutoCreateStore::buildAttributes($url, $config['fields']);
+                $attributes = AutoCreateStore::buildAttributes($url, $config['fields'], currency: AutoCreateStore::declaredCurrency($autoCreateStore->getHtml()));
 
                 if ($config['usedBrowser']) {
                     data_set($attributes, 'settings.scraper_service', ScraperService::Api->value);
@@ -288,7 +288,11 @@ class MetaExtractionService
             'availability' => data_get($detected, 'extracted.availability'),
             // Return the detected (unsaved) store so a successful auto-create
             // extraction always carries the strategy it built.
-            'store' => new Store(AutoCreateStore::buildAttributes($url, $detected['fields'])),
+            'store' => new Store(AutoCreateStore::buildAttributes(
+                $url,
+                $detected['fields'],
+                currency: AutoCreateStore::declaredCurrency($autoCreateStore->getHtml()),
+            )),
         ];
     }
 

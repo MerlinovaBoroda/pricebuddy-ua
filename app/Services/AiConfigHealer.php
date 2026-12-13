@@ -276,7 +276,7 @@ class AiConfigHealer
                 return $store;
             }
 
-            $attributes = AutoCreateStore::buildAttributes($url, $config['fields'], $userId);
+            $attributes = AutoCreateStore::buildAttributes($url, $config['fields'], $userId, AutoCreateStore::declaredCurrency($html));
 
             if ($config['usedBrowser']) {
                 data_set($attributes, 'settings.scraper_service', ScraperService::Api->value);

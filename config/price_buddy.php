@@ -113,6 +113,9 @@ return [
                 '~₹\s*(\d[\d,]*(?:\.\d{2})?)~',                     // Indian Rupee: ₹99.00 or ₹1,999
                 '~(?<![A-Za-z0-9])Rs\.?\s*(\d[\d,]*(?:\.\d{2})?)~',    // Indian Rupee: Rs.99.00 or Rs 1,999
                 '~\bINR\s*(\d[\d,]*(?:\.\d{2})?)~',                  // Indian Rupee: INR 99.00
+                // Ukrainian hryvnia. An HTML tag can separate the number and the currency.
+                '~(?<![\d.,;])((?:\d{1,3}(?:(?:[ \x{A0}\x{202F}\x{2009}]|&nbsp;|&thinsp;)\d{3})+|\d+)(?:[.,]\d{1,2})?)(?:\s|&nbsp;|<[^<>]*>)*+(?:₴|грн|UAH\b)~iu', // 1 299 ₴, 1299.50 грн or 1 299 <span>UAH</span>
+                '~₴(?:\s|&nbsp;|<[^<>]*>)*+((?:\d{1,3}(?:(?:[ \x{A0}\x{202F}\x{2009}]|&nbsp;|&thinsp;)\d{3})+|\d+)(?:[.,]\d{1,2})?)~u', // ₴1 299
             ],
         ],
         'image' => [
