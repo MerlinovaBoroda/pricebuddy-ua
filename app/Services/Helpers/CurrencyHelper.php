@@ -70,7 +70,15 @@ class CurrencyHelper
 
         $iso = $iso ?? self::getCurrency();
         $locale = $locale ?? self::getLocale();
-        $value = (string) preg_replace('/[^\d\.\,]/', '', (string) $value);
+        $value = (string) $value;
+
+        // A dot after a letter ends an abbreviation, such as "грн." or "Rs.". It is not
+        // a decimal point: "1 299,50 грн." is 1299.50. Invalid UTF-8 keeps the raw value.
+        $value = preg_replace('/(?<=\p{L})[.,]+/u', '', $value) ?? $value;
+        $value = (string) preg_replace('/[^\d\.\,]/', '', $value);
+
+        // A separator with no digit after it ends the sentence, as in "1 299,50 ₴.".
+        $value = rtrim($value, '.,');
 
         if (! preg_match('/\d/', $value)) {
             return null;
