@@ -142,6 +142,13 @@ class ScrapeUrl
     protected const string NOT_FOUND_TITLE_PATTERN = '/\bnot\s+found\b|\bdoes\s+not\s+exist\b|\b(?:error|page)\s*[-–—:|]?\s*404\b|\b404\s*[-–—:|]?\s*(?:error|page|not)\b|^\s*404\s*$/i';
 
     /**
+     * The same for Ukrainian stores, which also have Russian pages, eg "Сторінку не
+     * знайдено" and "Страница не найдена". The phrase must start the title or follow a
+     * separator, so a product name that contains it does not match.
+     */
+    protected const string NOT_FOUND_TITLE_PATTERN_UK = '/(?:^|[|:»·–—-])\s*(?:404\s*[.,]?\s*)?(?:(?:на жаль|к сожалению),?\s+)?(?:(?:так(?:а|ої|ая|ой)|ця|эта|запит(?:ана|увана))\s+)?(?:сторінк[аиу]|страниц[аы])\s+не\s+(?:знайден[ао]|існує|найдена|существует)|(?:помилка|ошибка)\s*[-–—:|№]?\s*404\b|\b404\s*[-–—:|]?\s*(?:помилка|ошибка)/iu';
+
+    /**
      * Whole-title matches for block and captcha pages. The match is anchored, so a
      * product such as "Access Denied (Blu-ray)" does not match.
      */
@@ -491,8 +498,10 @@ class ScrapeUrl
 
     protected function looksLikeNotFoundPage(string $title, string $body): bool
     {
-        if ($title !== '' && preg_match(self::NOT_FOUND_TITLE_PATTERN, $title) === 1) {
-            return true;
+        foreach ([self::NOT_FOUND_TITLE_PATTERN, self::NOT_FOUND_TITLE_PATTERN_UK] as $pattern) {
+            if ($title !== '' && preg_match($pattern, $title) === 1) {
+                return true;
+            }
         }
 
         if ($body === '') {

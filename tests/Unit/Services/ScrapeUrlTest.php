@@ -503,6 +503,33 @@ HTML),
         }
     }
 
+    public function test_looks_like_not_found_page_reads_ukrainian_and_russian_titles(): void
+    {
+        $scrapeUrl = ScrapeUrl::new(self::TEST_URL);
+        $method = new \ReflectionMethod(ScrapeUrl::class, 'looksLikeNotFoundPage');
+
+        foreach ([
+            'Сторінку не знайдено',
+            'СТОРІНКА НЕ ЗНАЙДЕНА | Магазин',
+            '404 Сторінку не знайдено',
+            'Магазин - сторінку не знайдено',
+            'На жаль, такої сторінки не існує',
+            'Помилка 404',
+            'Страница не найдена',
+        ] as $title) {
+            $this->assertTrue($method->invoke($scrapeUrl, $title, ''), $title.' should be treated as a 404 page');
+        }
+
+        foreach ([
+            'Ноутбук Lenovo IdeaPad, 404 ГБ',
+            'Книга «Остання сторінка»',
+            'Роман Сторінку не знайдено',
+            'Семплер Roland SP-404',
+        ] as $title) {
+            $this->assertFalse($method->invoke($scrapeUrl, $title, ''), $title.' should not be treated as a 404 page');
+        }
+    }
+
     /**
      * The 404 body markers must be anchored to the attribute they belong to, so a theme's
      * bundled CSS or JSON mentioning a 404 template cannot condemn a real product page.
