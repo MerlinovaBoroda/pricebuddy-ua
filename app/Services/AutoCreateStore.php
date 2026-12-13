@@ -14,6 +14,7 @@ use Jez500\WebScraperForLaravel\Exceptions\DomSelectorException;
 use Jez500\WebScraperForLaravel\Facades\WebScraper;
 use Jez500\WebScraperForLaravel\WebScraperInterface;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Component\Intl\Currencies;
 
 class AutoCreateStore
 {
@@ -94,7 +95,7 @@ class AutoCreateStore
             return null;
         }
 
-        return self::buildAttributes($this->url, $detected['fields']);
+        return self::buildAttributes($this->url, $detected['fields'], currency: self::declaredCurrency($this->html));
     }
 
     /**
@@ -139,10 +140,17 @@ class AutoCreateStore
      * heuristic auto-create and AI bootstrap so both produce identical store shapes.
      *
      * @param  array<string, mixed>  $scrapeStrategy
+     * @param  ?string  $currency  the currency the page declares. Null uses the default currency.
      * @return array<string, mixed>
      */
-    public static function buildAttributes(string $url, array $scrapeStrategy, ?int $userId = null): array
+    public static function buildAttributes(string $url, array $scrapeStrategy, ?int $userId = null, ?string $currency = null): array
     {
+        $locale = CurrencyHelper::getLocale();
+
+        if ($currency !== null && $currency !== CurrencyHelper::getCurrency()) {
+            $locale = CurrencyHelper::getLocaleFromCurrency($currency) ?? $locale;
+        }
+
         $host = strtolower(Uri::of($url)->host());
 
         if (str_starts_with($host, 'www.')) {
@@ -163,11 +171,35 @@ class AutoCreateStore
                 'scraper_service_settings' => '',
                 'test_url' => $url,
                 'locale_settings' => [
-                    'locale' => CurrencyHelper::getLocale(),
-                    'currency' => CurrencyHelper::getCurrency(),
+                    'locale' => $locale,
+                    'currency' => $currency ?? CurrencyHelper::getCurrency(),
                 ],
             ],
         ];
+    }
+
+    /**
+     * The ISO code of the currency that the page declares in its structured data or meta
+     * tags. Returns null when there is none, or when the page declares more than one.
+     */
+    public static function declaredCurrency(?string $html): ?string
+    {
+        if (blank($html)) {
+            return null;
+        }
+
+        preg_match_all('~"priceCurrency"\s*:\s*"([A-Za-z]{3})"~', $html, $matches);
+
+        $declared = (new Crawler($html))
+            ->filter('meta[property="product:price:currency"], meta[property="og:price:currency"], [itemprop="priceCurrency"]')
+            ->each(fn (Crawler $node): string => $node->attr('content') ?? $node->text(''));
+
+        $currencies = collect([...$matches[1], ...$declared])
+            ->map(fn (string $currency): string => strtoupper(trim($currency)))
+            ->filter(fn (string $currency): bool => Currencies::exists($currency))
+            ->unique();
+
+        return $currencies->count() === 1 ? $currencies->first() : null;
     }
 
     public function strategyParse(): array

@@ -177,6 +177,13 @@ class CurrencyHelperTest extends TestCase
         ], 'EUR');
     }
 
+    public function test_get_locale_from_currency_needs_a_single_locale(): void
+    {
+        $this->assertSame('uk_UA', CurrencyHelper::getLocaleFromCurrency('UAH'));
+        $this->assertNull(CurrencyHelper::getLocaleFromCurrency('EUR'));
+        $this->assertNull(CurrencyHelper::getLocaleFromCurrency('XXX'));
+    }
+
     public function test_to_float_preserves_three_decimal_currency_precision(): void
     {
         $this->assertSame(1.234, CurrencyHelper::toFloat('1.234', 'en_US', 'BHD'));

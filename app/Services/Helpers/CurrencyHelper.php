@@ -38,6 +38,21 @@ class CurrencyHelper
         );
     }
 
+    /**
+     * The locale of a currency that only one locale uses, such as uk_UA for UAH.
+     * Returns null for a shared currency, such as EUR, and for an unknown one.
+     */
+    public static function getLocaleFromCurrency(string $iso): ?string
+    {
+        $locales = self::getAllCurrencies()
+            ->where('iso', $iso)
+            ->pluck('locale')
+            ->reject(fn (string $locale): bool => $locale === 'none')
+            ->unique();
+
+        return $locales->count() === 1 ? $locales->first() : null;
+    }
+
     public static function getAllCurrencies(): Collection
     {
         return collect(json_decode(

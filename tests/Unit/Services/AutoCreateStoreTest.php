@@ -286,6 +286,25 @@ class AutoCreateStoreTest extends TestCase
         $this->assertSame('https://schema.org/InStock', data_get($detected, 'extracted.availability'));
     }
 
+    public function test_store_uses_the_currency_the_page_declares(): void
+    {
+        $html = '<html><head><meta property="og:title" content="Чайник"><meta property="product:price:amount" content="1299">'
+            .'<meta property="product:price:currency" content="UAH"></head><body></body></html>';
+
+        $attributes = (new AutoCreateStore('https://shop.test/p', $html))->getStoreAttributes();
+
+        $this->assertSame(['locale' => 'uk_UA', 'currency' => 'UAH'], data_get($attributes, 'settings.locale_settings'));
+    }
+
+    public function test_declared_currency(): void
+    {
+        $this->assertSame('UAH', AutoCreateStore::declaredCurrency('<script type="application/ld+json">{"priceCurrency": "UAH"}</script>'));
+        $this->assertSame('UAH', AutoCreateStore::declaredCurrency('<span itemprop="priceCurrency">uah</span>'));
+        $this->assertNull(AutoCreateStore::declaredCurrency('<span itemprop="priceCurrency">грн</span>'));
+        $this->assertNull(AutoCreateStore::declaredCurrency('<script>{"priceCurrency":"UAH"}{"priceCurrency":"USD"}</script>'));
+        $this->assertNull(AutoCreateStore::declaredCurrency(null));
+    }
+
     public function test_detect_returns_null_when_title_or_price_missing(): void
     {
         $detected = (new AutoCreateStore('https://shop.test/p', '<html><body><div>nothing</div></body></html>'))->detect();
@@ -310,6 +329,10 @@ class AutoCreateStoreTest extends TestCase
             'dollar price wins over a token that contains Rs' => ['<p data-nonce="N9Rs5ZQ">x</p><span>$149.99</span>', '~>\$([\d,]+(\.\d{2})?)<~', 149.99],
             'rupee symbol' => ['<span>₹1,999</span>', '~₹\s*(\d[\d,]*(?:\.\d{2})?)~', 1999.0],
             'rupee abbreviation' => ['<span>Rs. 2,499.00</span>', '~(?<![A-Za-z0-9])Rs\.?\s*(\d[\d,]*(?:\.\d{2})?)~', 2499.0],
+            'hryvnia abbreviation' => ['<span>1 299,50 грн.</span>', '~(?<![\d.,;])((?:\d{1,3}(?:(?:[ \x{A0}\x{202F}\x{2009}]|&nbsp;|&thinsp;)\d{3})+|\d+)(?:[.,]\d{1,2})?)(?:\s|&nbsp;|<[^<>]*>)*+(?:₴|грн|UAH\b)~iu', 1299.5],
+            'hryvnia symbol in its own tag' => ['<b>25&nbsp;999</b> <span class="cur">₴</span>', '~(?<![\d.,;])((?:\d{1,3}(?:(?:[ \x{A0}\x{202F}\x{2009}]|&nbsp;|&thinsp;)\d{3})+|\d+)(?:[.,]\d{1,2})?)(?:\s|&nbsp;|<[^<>]*>)*+(?:₴|грн|UAH\b)~iu', 25999.0],
+            'hryvnia price after another number' => ['<i>5</i> <b>299 UAH</b>', '~(?<![\d.,;])((?:\d{1,3}(?:(?:[ \x{A0}\x{202F}\x{2009}]|&nbsp;|&thinsp;)\d{3})+|\d+)(?:[.,]\d{1,2})?)(?:\s|&nbsp;|<[^<>]*>)*+(?:₴|грн|UAH\b)~iu', 299.0],
+            'hryvnia symbol first' => ['<span>₴1 299</span>', '~₴(?:\s|&nbsp;|<[^<>]*>)*+((?:\d{1,3}(?:(?:[ \x{A0}\x{202F}\x{2009}]|&nbsp;|&thinsp;)\d{3})+|\d+)(?:[.,]\d{1,2})?)~u', 1299.0],
         ];
     }
 
