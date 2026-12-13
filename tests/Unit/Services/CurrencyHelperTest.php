@@ -138,6 +138,36 @@ class CurrencyHelperTest extends TestCase
         ], 'ZAR');
     }
 
+    /**
+     * Ukrainian stores write the currency as "грн." or "₴", and group thousands with a
+     * normal, non-breaking, narrow or thin space.
+     */
+    public function test_hryvnia_converts_to_float(): void
+    {
+        $this->assertCurrencyToFloat([
+            ['val' => '1 299,50 грн.', 'expected' => 1299.50, 'locale' => 'uk_UA'],
+            ['val' => '1 299.50 грн.', 'expected' => 1299.50, 'locale' => 'uk_UA'],
+            ['val' => '1 299 грн.', 'expected' => 1299.0, 'locale' => 'uk_UA'],
+            ['val' => '1 299 грн', 'expected' => 1299.0, 'locale' => 'uk_UA'],
+            ['val' => '1299₴', 'expected' => 1299.0, 'locale' => 'uk_UA'],
+            ['val' => '₴ 1 299,50', 'expected' => 1299.50, 'locale' => 'uk_UA'],
+            ['val' => 'Ціна: 1 299,50 ₴.', 'expected' => 1299.50, 'locale' => 'uk_UA'],
+            ['val' => 'грн. 1299', 'expected' => 1299.0, 'locale' => 'uk_UA'],
+            ['val' => 'від 1 299,50 грн. за шт.', 'expected' => 1299.50, 'locale' => 'uk_UA'],
+            ['val' => "1\u{00A0}299,50\u{00A0}грн.", 'expected' => 1299.50, 'locale' => 'uk_UA'],
+            ['val' => "1\u{202F}299,50\u{202F}₴", 'expected' => 1299.50, 'locale' => 'uk_UA'],
+            ['val' => "1\u{2009}299\u{2009}грн.", 'expected' => 1299.0, 'locale' => 'uk_UA'],
+            ['val' => '1 299,50 грн.', 'expected' => 1299.50, 'locale' => 'en_US'],
+            ['val' => 'Ціну уточнюйте, грн.', 'expected' => null, 'locale' => 'uk_UA'],
+        ], 'UAH');
+    }
+
+    public function test_to_float_ignores_a_separator_without_a_digit_after_it(): void
+    {
+        $this->assertSame(1299.0, CurrencyHelper::toFloat('1.299,- €', 'de_DE', 'EUR'));
+        $this->assertSame(2499.0, CurrencyHelper::toFloat('Rs.2,499.00', 'en_IN', 'INR'));
+    }
+
     public function test_euro_prices_keep_decimal_and_grouping_meaning(): void
     {
         $this->assertCurrencyToFloat([
