@@ -46,6 +46,42 @@ class ExchangeRateSourcesTest extends TestCase
         (new FrankfurterRateSource)->fetch('USD', 'CAD', now()->subDay(), now());
     }
 
+    /**
+     * The ECB does not publish UAH, so version 1 of the API answers 404.
+     */
+    public function test_frankfurter_uses_version_2_for_a_currency_the_ecb_does_not_publish(): void
+    {
+        Http::fake([
+            FrankfurterRateSource::BASE_URL.'/*' => Http::response(['message' => 'not found'], 404),
+            FrankfurterRateSource::FALLBACK_BASE_URL.'/*' => Http::response([
+                ['date' => '2026-12-02', 'base' => 'USD', 'quote' => 'UAH', 'rate' => 45.174],
+                ['date' => '2026-12-01', 'base' => 'USD', 'quote' => 'UAH', 'rate' => 45.117],
+                ['date' => '2026-12-03', 'base' => 'USD', 'quote' => 'UAH', 'rate' => null],
+            ]),
+        ]);
+
+        $rates = (new FrankfurterRateSource)->fetch('USD', 'UAH', Carbon::parse('2026-12-01'), Carbon::parse('2026-12-03'));
+
+        $this->assertSame(['2026-12-01' => 45.117, '2026-12-02' => 45.174], $rates);
+        Http::assertSent(fn (Request $request): bool => str_starts_with($request->url(), FrankfurterRateSource::FALLBACK_BASE_URL.'/rates?')
+            && $request['quotes'] === 'UAH'
+            && $request['from'] === '2026-12-01'
+            && $request['to'] === '2026-12-03');
+    }
+
+    public function test_frankfurter_throws_for_a_currency_neither_version_publishes(): void
+    {
+        Http::fake([
+            FrankfurterRateSource::BASE_URL.'/*' => Http::response(['message' => 'not found'], 404),
+            FrankfurterRateSource::FALLBACK_BASE_URL.'/*' => Http::response(['status' => 422, 'message' => 'invalid currency: ZZZ'], 422),
+        ]);
+
+        $this->expectException(ExchangeRateException::class);
+        $this->expectExceptionMessage('does not publish rates for USD/ZZZ');
+
+        (new FrankfurterRateSource)->fetch('USD', 'ZZZ', now()->subDay(), now());
+    }
+
     public function test_yahoo_returns_daily_closes_keyed_by_date(): void
     {
         Http::fake([

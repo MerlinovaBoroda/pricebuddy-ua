@@ -66,6 +66,8 @@ and turning it off shows every price in its store's own currency again.
 * **Frankfurter (European Central Bank)** - Free daily reference rates from the
   [ECB](https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html)
   via [Frankfurter](https://frankfurter.dev). About 30 major currencies, no API key.
+  Currencies that the ECB does not publish, such as UAH, use Frankfurter's combined
+  rates from other central banks.
 * **Yahoo Finance** - Free daily rates for most currencies, no API key. This is an
   unofficial API and can rate limit.
 * **Manual rates** - Enter how much one unit of each currency is worth in the

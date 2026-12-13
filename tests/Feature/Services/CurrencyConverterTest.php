@@ -298,7 +298,10 @@ class CurrencyConverterTest extends TestCase
         $this->enableCurrencyConversion();
         Url::factory()->for($this->storeInCurrency('XOF'))->create();
 
-        Http::fake([FrankfurterRateSource::BASE_URL.'/*' => Http::response(['message' => 'not found'], 404)]);
+        Http::fake([
+            FrankfurterRateSource::BASE_URL.'/*' => Http::response(['message' => 'not found'], 404),
+            FrankfurterRateSource::FALLBACK_BASE_URL.'/*' => Http::response(['message' => 'invalid currency: XOF'], 422),
+        ]);
 
         $results = $this->converter->syncRates();
 
