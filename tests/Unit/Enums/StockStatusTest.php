@@ -175,6 +175,26 @@ class StockStatusTest extends TestCase
         $this->assertSame(StockStatus::InStock, StockStatus::matchFromScrapedValue('In Stock', $config));
     }
 
+    public function test_match_from_scraped_value_regex_ignores_case_in_cyrillic(): void
+    {
+        $config = [
+            'out_of_stock' => ['type' => 'regex', 'value' => 'немає в наявності|закінчився'],
+            'pre_order' => ['type' => 'regex', 'value' => 'передзамовлення'],
+        ];
+
+        $this->assertSame(StockStatus::OutOfStock, StockStatus::matchFromScrapedValue('Немає в наявності', $config));
+        $this->assertSame(StockStatus::OutOfStock, StockStatus::matchFromScrapedValue('ТОВАР ЗАКІНЧИВСЯ', $config));
+        $this->assertSame(StockStatus::PreOrder, StockStatus::matchFromScrapedValue('Передзамовлення', $config));
+        $this->assertSame(StockStatus::InStock, StockStatus::matchFromScrapedValue('В наявності', $config));
+    }
+
+    public function test_match_from_scraped_value_regex_reads_invalid_utf8(): void
+    {
+        $config = ['out_of_stock' => ['type' => 'regex', 'value' => 'sold out']];
+
+        $this->assertSame(StockStatus::OutOfStock, StockStatus::matchFromScrapedValue("\xFF Sold out", $config));
+    }
+
     public function test_match_from_scraped_value_regex_first_match_wins()
     {
         $config = [

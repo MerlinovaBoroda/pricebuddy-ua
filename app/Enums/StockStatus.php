@@ -159,7 +159,11 @@ enum StockStatus: string implements HasColor, HasIcon, HasLabel
         if ($type === 'regex') {
             $pattern = '~'.str_replace('~', '\~', $value).'~i';
 
-            return (bool) @preg_match($pattern, $scrapedValue);
+            // Without "u", "i" ignores case only for ASCII letters, so "немає" would not
+            // match "Немає". With "u", preg_match() fails on text that is not valid UTF-8.
+            $matched = @preg_match($pattern.'u', $scrapedValue);
+
+            return (bool) ($matched === false ? @preg_match($pattern, $scrapedValue) : $matched);
         }
 
         return trim($scrapedValue) === trim($value);
