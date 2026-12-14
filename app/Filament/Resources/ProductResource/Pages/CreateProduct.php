@@ -31,11 +31,12 @@ class CreateProduct extends CreateRecord
             createStore: data_get($data, 'create_store', false),
             priceFactor: (float) data_get($data, 'price_factor', 1),
             variant: data_get($data, 'variant'),
+            problem: $problem,
         );
 
         if ($urlModel === false) {
             throw ValidationException::withMessages([
-                'url' => __('Unable to create product from this URL'),
+                'url' => $problem ?? __('Unable to create product from this URL'),
             ]);
         }
 

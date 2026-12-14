@@ -94,9 +94,14 @@ class AddUrlAction extends Action
                     userId: auth()->id(),
                     priceFactor: $priceFactor,
                     variant: $variant,
+                    problem: $problem,
                 );
 
                 if ($urlModel === false) {
+                    if ($problem !== null) {
+                        $this->failureNotificationTitle($problem);
+                    }
+
                     $this->failure();
 
                     return;

@@ -285,6 +285,20 @@ class ScrapeUrl
     }
 
     /**
+     * The message of the scraper provider when it could not read the link, eg that it
+     * does not have the product. Null for any other problem.
+     *
+     * @param  array<string, mixed>  $scrape
+     */
+    public static function providerError(array $scrape): ?string
+    {
+        $error = collect((array) data_get($scrape, 'errors'))
+            ->first(fn (mixed $error): bool => (bool) data_get($error, self::PROVIDER_ERROR_KEY));
+
+        return filled(data_get($error, 'message')) ? (string) data_get($error, 'message') : null;
+    }
+
+    /**
      * A readable reason that the store's scraper service cannot make this scrape, or null
      * when it can. Never makes a request.
      */

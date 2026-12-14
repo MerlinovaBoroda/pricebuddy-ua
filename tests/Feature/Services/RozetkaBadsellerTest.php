@@ -3,6 +3,7 @@
 namespace Tests\Feature\Services;
 
 use App\Console\Commands\CreateStores;
+use App\Enums\AiFeature;
 use App\Enums\CheckFailureReason;
 use App\Enums\StockStatus;
 use App\Filament\Resources\ProductResource;
@@ -11,6 +12,8 @@ use App\Models\Store;
 use App\Models\Url;
 use App\Models\User;
 use App\Rules\StoreUrl;
+use App\Services\Helpers\IntegrationHelper;
+use App\Services\Helpers\SettingsHelper;
 use App\Services\Scrapers\Providers\Badseller\BadsellerProvider;
 use App\Services\Scrapers\Providers\Badseller\BadsellerScraper;
 use App\Services\ScrapeUrl;
@@ -19,6 +22,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Validator;
+use Laravel\Sanctum\Sanctum;
 use PHPUnit\Framework\Attributes\DataProvider;
 use RuntimeException;
 use Tests\TestCase;
@@ -139,6 +143,35 @@ class RozetkaBadsellerTest extends TestCase
         // One page is asked for once, although a failed scrape is repeated.
         Http::assertSentCount(1);
         $this->assertFalse(Url::createFromUrl('https://rozetka.com.ua/ua/x/p1/', userId: $this->user->id));
+    }
+
+    public function test_the_api_says_why_a_product_cannot_be_tracked(): void
+    {
+        Http::fake(['https://badseller.net/products/1' => Http::response('', 404)]);
+        Sanctum::actingAs($this->user, ['*']);
+        $url = 'https://rozetka.com.ua/ua/x/p1/';
+        $message = 'BADSELLER has no page for this Rozetka product, so its price cannot be tracked.';
+
+        $this->postJson('/api/meta-extraction', ['url' => $url])->assertOk()->assertJsonPath('data.problem', $message);
+        $this->postJson('/api/products', ['title' => 'X', 'url' => $url])->assertStatus(422)->assertJsonPath('message', $message);
+        $this->assertSame(0, Product::count());
+
+        $this->postJson('/api/meta-extraction', ['url' => self::MULTICOOKER])->assertOk()->assertJsonPath('data.problem', null);
+    }
+
+    public function test_the_form_gives_the_same_message_when_ai_repair_is_on(): void
+    {
+        Http::fake(['https://badseller.net/products/1' => Http::response('', 404)]);
+        SettingsHelper::setSetting('integrated_services', [
+            'scraper_providers' => ['badseller' => ['enabled' => true]],
+            'ai' => ['enabled' => true, 'default_provider_id' => 'p1', 'providers' => [['id' => 'p1', 'name' => 'Gemini', 'type' => 'gemini', 'model' => 'm', 'api_key' => 'k']]],
+        ]);
+        $this->assertTrue(IntegrationHelper::isFeatureEnabled(AiFeature::Healing));
+
+        $this->assertSame(
+            ['BADSELLER has no page for this Rozetka product, so its price cannot be tracked.'],
+            $this->validateUrl('https://rozetka.com.ua/ua/x/p1/'),
+        );
     }
 
     public function test_a_link_without_a_product_number_gets_a_clear_message(): void

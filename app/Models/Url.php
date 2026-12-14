@@ -385,7 +385,7 @@ class Url extends Model
     /**
      * @param  array<string, mixed>|null  $variant  the variant to track, see VariantFilterDto
      */
-    public static function createFromUrl(string $url, ?int $productId = null, ?int $userId = null, bool $createStore = true, float $priceFactor = 1, ?array $variant = null, bool $ignoreShipping = false): Url|false
+    public static function createFromUrl(string $url, ?int $productId = null, ?int $userId = null, bool $createStore = true, float $priceFactor = 1, ?array $variant = null, bool $ignoreShipping = false, ?string &$problem = null): Url|false
     {
         $variant = VariantFilterDto::fromArray($variant);
 
@@ -400,6 +400,8 @@ class Url extends Model
         ['store' => $store, 'scrape' => $scrape, 'isUnavailable' => $isUnavailable] = self::scrapeAndResolveStore($url, $createStore, $userId, $variant);
 
         if (! $store || data_get($scrape, ScrapeUrl::VARIANT_ERROR_KEY) || (! data_get($scrape, 'price') && ! $isUnavailable)) {
+            $problem = ScrapeUrl::providerError($scrape);
+
             return false;
         }
 
