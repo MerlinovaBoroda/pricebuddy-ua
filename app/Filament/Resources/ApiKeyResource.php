@@ -81,7 +81,7 @@ class ApiKeyResource extends TokenResource
             $className = $withoutSuffix->explode('\\')->last();
             $key = Str::of($className)->kebab()->value();
 
-            $sections[] = Section::make(Str::of($key)->headline()->value())
+            $sections[] = Section::make(__(Str::of($key)->headline()->value()))
                 ->schema([
                     CheckboxList::make('abilities.'.$key)
                         ->hiddenLabel()

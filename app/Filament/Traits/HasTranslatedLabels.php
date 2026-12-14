@@ -25,6 +25,20 @@ trait HasTranslatedLabels
         return __(static::$pluralModelLabel ?? Str::plural(static::$modelLabel ?? get_model_label(static::getModel())));
     }
 
+    /**
+     * Ukrainian does not capitalise each word of a title. The label is the object of a
+     * verb, as in "Створити товар", so it stays in lower case.
+     */
+    public static function getTitleCaseModelLabel(): string
+    {
+        return app()->isLocale('uk') ? static::getModelLabel() : parent::getTitleCaseModelLabel();
+    }
+
+    public static function getTitleCasePluralModelLabel(): string
+    {
+        return app()->isLocale('uk') ? Str::ucfirst(static::getPluralModelLabel()) : parent::getTitleCasePluralModelLabel();
+    }
+
     public static function getNavigationLabel(): string
     {
         return static::$navigationLabel !== null

@@ -13,7 +13,7 @@ clipboard.on('success', (event) => {
     }
 
     new window.FilamentNotification()
-        .title('Copied to clipboard')
+        .title(window.jsSettings?.copied ?? 'Copied to clipboard')
         .success()
         .send();
 });

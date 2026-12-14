@@ -174,7 +174,7 @@ class ProductResource extends Resource
     public static function editForm(Form $form): array
     {
         return [
-            Forms\Components\Tabs::make('Product')
+            Forms\Components\Tabs::make(__('Product'))
                 ->persistTabInQueryString()
                 ->contained(false)
                 ->columnSpanFull()

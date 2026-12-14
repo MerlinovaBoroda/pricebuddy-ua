@@ -28,7 +28,12 @@
                 const h = Math.floor((remaining % 86400) / 3600);
                 const m = Math.floor((remaining % 3600) / 60);
                 const s = remaining % 60;
-                this.label = d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : m > 0 ? `${m}m ${s}s` : `${s}s`;
+                const part = (template, name, value) => template.replace(name, value);
+                const days = part(@js(__(':daysd')), ':days', d);
+                const hours = part(@js(__(':hoursh')), ':hours', h);
+                const minutes = part(@js(__(':minutesm')), ':minutes', m);
+                const seconds = part(@js(__(':secondss')), ':seconds', s);
+                this.label = d > 0 ? `${days} ${hours}` : h > 0 ? `${hours} ${minutes}` : m > 0 ? `${minutes} ${seconds}` : seconds;
             },
             intervalId: null,
             init() {

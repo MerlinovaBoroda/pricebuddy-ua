@@ -634,7 +634,7 @@ class Store extends Model
     {
         $seconds = (int) max(0, $since->diffInSeconds(now()));
 
-        return $seconds < 60 ? $seconds.' s' : intdiv($seconds, 60).' min';
+        return $seconds < 60 ? __(':seconds s', ['seconds' => $seconds]) : __(':minutes min', ['minutes' => intdiv($seconds, 60)]);
     }
 
     /**
@@ -651,7 +651,7 @@ class Store extends Model
 
         return __('Recalculating :count :prices, usually :time.', [
             'count' => $prices >= 1000 ? __('about :count', ['count' => number_format(round($prices, -2))]) : $prices,
-            'prices' => Str::plural('price', $prices),
+            'prices' => trans_choice('price|prices', $prices >= 1000 ? (int) round($prices, -2) : $prices),
             'time' => match (true) {
                 $seconds <= 10 => __('a few seconds'),
                 $seconds <= 45 => __('under a minute'),

@@ -806,7 +806,7 @@ class ScrapeUrl
         }
 
         Notification::make()
-            ->title('Scrape error')
+            ->title(__('Scrape error'))
             ->body($message)
             ->danger()
             ->send();

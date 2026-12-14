@@ -10,6 +10,8 @@ class CreateAction extends BaseAction
     {
         parent::setUp();
 
+        $this->translateLabel();
+
         $this->icon(Icons::Add->value);
 
         if ($this->resourceName) {
