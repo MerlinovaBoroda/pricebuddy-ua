@@ -7,6 +7,9 @@ provided to make this easy.
 Pre-built docker images can be found on Docker Hub for [PriceBuddy](https://hub.docker.com/r/jez500/pricebuddy)
 and [Seleniumbase Scrapper](https://hub.docker.com/r/jez500/seleniumbase-scrapper).
 
+[Інструкція українською](/installation-uk) covers the Ukrainian fork: its own image, the
+Ukrainian interface and Ukrainian stores.
+
 ## Quick start
 
 ```shell
