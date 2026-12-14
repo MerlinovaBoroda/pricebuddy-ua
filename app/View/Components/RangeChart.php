@@ -46,7 +46,7 @@ class RangeChart extends Component
 
         $datasets = [
             [
-                'label' => 'Min',
+                'label' => __('Min'),
                 'data' => array_values($data['min'] ?? []),
                 'backgroundColor' => 'rgba('.$colorRgb.', 0.2)',
                 'borderColor' => 'rgba('.$colorRgb.', 1)',
@@ -56,7 +56,7 @@ class RangeChart extends Component
                 'fill' => 1,
             ],
             [
-                'label' => 'Avg',
+                'label' => __('Avg'),
                 'data' => array_values($data['avg'] ?? []),
                 'backgroundColor' => 'rgba(0, 0, 0, 0.4)',
                 'borderColor' => 'rgba('.$colorRgb.', 0)',
@@ -65,7 +65,7 @@ class RangeChart extends Component
                 'fill' => 1,
             ],
             [
-                'label' => 'Max',
+                'label' => __('Max'),
                 'data' => array_values($data['max'] ?? []),
                 'backgroundColor' => 'rgba('.$colorRgb.', 0.2)',
                 'borderColor' => 'rgba(0, 0, 0, 0)',

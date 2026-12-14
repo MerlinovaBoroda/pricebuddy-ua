@@ -141,14 +141,14 @@ class Url extends Model
     public function productNameShort(): Attribute
     {
         return Attribute::make(
-            get: fn () => $this->product->title_short ?? 'Unknown'
+            get: fn () => $this->product->title_short ?? __('Unknown')
         );
     }
 
     public function storeName(): Attribute
     {
         return Attribute::make(
-            get: fn () => Str::limit(($this->store->name ?? 'Missing store'), 100)
+            get: fn () => Str::limit(($this->store->name ?? __('Missing store')), 100)
         );
     }
 

@@ -18,7 +18,8 @@
     )
         ? $converter->targetCurrency()
         : (PriceCacheDto::verdictCurrency($record->getPriceCache()) ?? $record->urls->first()?->store?->currency ?? 'USD');
-    $money = fn ($value) => Number::currency((float) $value, in: $currency);
+    $locale = \App\Services\Helpers\CurrencyHelper::getLocale();
+    $money = fn ($value) => Number::currency((float) $value, in: $currency, locale: $locale);
     // Only a user who can see the price history gets a link to the unusual prices in it.
     $unusualUrl = (auth()->user()?->can('update', $record) ?? false) ? $record->view_url.'?tab=history&unusual=1' : null;
 @endphp
@@ -73,7 +74,7 @@
             <div class="pb-tile pb-tile--panel">
                 <div class="pb-tile__label">{{ __('12-month high') }}</div>
                 <div class="pb-tile__value">{{ $money($stats->highest) }}</div>
-                <div class="pb-tile__note">{{ $stats->highestDate ? \Illuminate\Support\Carbon::parse($stats->highestDate)->format('j M Y') : '' }}</div>
+                <div class="pb-tile__note">{{ $stats->highestDate ? \Illuminate\Support\Carbon::parse($stats->highestDate)->translatedFormat('j M Y') : '' }}</div>
             </div>
             <div class="pb-tile pb-tile--panel">
                 <div class="pb-tile__label">{{ __('12-month average') }}</div>
@@ -169,7 +170,7 @@
                     </p>
                     <div class="pb-ins-progress" role="progressbar" aria-label="{{ __('Progress to the target') }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ (int) $t->progressPercent }}"><div style="width: {{ $t->progressPercent }}%"></div></div>
                     <p class="pb-ins-card__note">
-                        {{ __('Reached on :pct% of days', ['pct' => $t->hitPercent]) }}{{ $t->lastHitDate ? ', '.__('last on :date', ['date' => \Illuminate\Support\Carbon::parse($t->lastHitDate)->format('j M Y')]) : '' }}.
+                        {{ __('Reached on :pct% of days', ['pct' => $t->hitPercent]) }}{{ $t->lastHitDate ? ', '.__('last on :date', ['date' => \Illuminate\Support\Carbon::parse($t->lastHitDate)->translatedFormat('j M Y')]) : '' }}.
                     </p>
                 @elseif ((float) $record->notify_price > 0)
                     <p class="pb-panel__sub">{{ __('target') }} <b class="pb-ins-alert-text">{{ $money($record->notify_price) }}</b></p>

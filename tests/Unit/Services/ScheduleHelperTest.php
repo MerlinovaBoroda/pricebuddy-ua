@@ -24,6 +24,7 @@ class ScheduleHelperTest extends TestCase
         $this->assertSame('de', ScheduleHelper::cronTranslatorLocale('de_DE'));
         $this->assertSame('en', ScheduleHelper::cronTranslatorLocale('en-AU'));
         $this->assertSame('fr', ScheduleHelper::cronTranslatorLocale('fr'));
+        $this->assertSame('ua', ScheduleHelper::cronTranslatorLocale('uk_UA'));
     }
 
     public function test_cron_translator_locale_keeps_supported_regional_translations()

@@ -68,10 +68,10 @@ class StockAlertNotification extends Notification
             ->actions([
                 Action::make('view')
                     ->url(parse_url($this->url->product_url, PHP_URL_PATH), false)
-                    ->label('View product'),
+                    ->label(__('View product')),
                 Action::make('buy')
                     ->url($this->url->buy_url, true)
-                    ->label('Buy'),
+                    ->label(__('Buy')),
             ])
             ->getDatabaseMessage();
     }
@@ -88,7 +88,7 @@ class StockAlertNotification extends Notification
             'buyText' => __('Buy now from :store', ['store' => $this->url->store_name]),
             'storeName' => $this->url->store_name,
             'productUrl' => $this->getUrl(),
-            'productName' => Str::limit(($this->product->title ?? 'Unknown product'), 100),
+            'productName' => Str::limit(($this->product->title ?? __('Unknown product')), 100),
             'imgUrl' => $this->product?->absoluteImageUrl(),
         ];
     }
@@ -137,12 +137,14 @@ class StockAlertNotification extends Notification
 
     protected function getTitle(): string
     {
-        return ($this->isTest ? 'Test: ' : '').'Back in stock: '.$this->url->product_name_short;
+        $title = __('Back in stock: :product', ['product' => $this->url->product_name_short]);
+
+        return $this->isTest ? __('Test: :title', ['title' => $title]) : $title;
     }
 
     protected function getSummary(): string
     {
-        return $this->url->store_name.' has '.$this->url->product_name_short.' back in stock';
+        return __(':store has :product back in stock', ['store' => $this->url->store_name, 'product' => $this->url->product_name_short]);
     }
 
     /**

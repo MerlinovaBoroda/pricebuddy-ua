@@ -32,12 +32,15 @@ use App\Services\Scrapers\ScraperFactory;
 use App\Services\Scrapers\Utf8WebScraperHttp;
 use ChrisReedIO\Socialment\Models\ConnectedAccount;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Field;
 use Filament\Infolists\Components\Entry;
+use Filament\Infolists\Infolist;
 use Filament\Navigation\MenuItem;
 use Filament\Support\Facades\FilamentView;
 use Filament\Tables\Columns\Column;
 use Filament\Tables\Filters\BaseFilter;
+use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Support\Facades\Blade;
@@ -126,6 +129,14 @@ class AppServiceProvider extends ServiceProvider
         Column::configureUsing(fn (Column $column) => $column->translateLabel());
         BaseFilter::configureUsing(fn (BaseFilter $filter) => $filter->translateLabel());
         Entry::configureUsing(fn (Entry $entry) => $entry->translateLabel());
+
+        // Filament writes the month first, as in "Dec 14, 2026". Ukrainian puts the day first.
+        if ($this->app->isLocale('uk')) {
+            foreach ([Table::class, Infolist::class, DateTimePicker::class] as $component) {
+                $component::$defaultDateDisplayFormat = 'j M Y';
+                $component::$defaultDateTimeDisplayFormat = 'j M Y, H:i';
+            }
+        }
 
         FilamentView::registerRenderHook(
             PanelsRenderHook::HEAD_END,

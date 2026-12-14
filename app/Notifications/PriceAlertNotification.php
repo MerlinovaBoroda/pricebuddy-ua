@@ -21,8 +21,6 @@ class PriceAlertNotification extends Notification
 {
     // use Queueable;
 
-    protected string $ctaText = 'View price history';
-
     protected ?Product $product;
 
     protected bool $isTest = false;
@@ -79,10 +77,10 @@ class PriceAlertNotification extends Notification
             ->actions([
                 Action::make('view')
                     ->url(parse_url($this->url->product_url, PHP_URL_PATH), false)
-                    ->label('View product'),
+                    ->label(__('View product')),
                 Action::make('buy')
                     ->url($this->url->buy_url, true)
-                    ->label('Buy'),
+                    ->label(__('Buy')),
             ])
             ->getDatabaseMessage();
     }
@@ -101,7 +99,7 @@ class PriceAlertNotification extends Notification
             'buyText' => __('Buy now from :store', ['store' => $this->url->store_name]),
             'storeName' => $this->url->store_name,
             'productUrl' => $this->getUrl(),
-            'productName' => Str::limit(($this->product->title ?? 'Unknown product'), 100),
+            'productName' => Str::limit(($this->product->title ?? __('Unknown product')), 100),
             'imgUrl' => $this->product?->absoluteImageUrl(),
             'newPrice' => $this->getPriceFormatted(),
             'priceBreakdown' => $this->getPriceBreakdown(),
@@ -113,7 +111,7 @@ class PriceAlertNotification extends Notification
     {
         return PushoverMessage::create($this->getSummary())
             ->title($this->getTitle())
-            ->url($this->getUrl(), $this->ctaText);
+            ->url($this->getUrl(), __('View price history'));
     }
 
     public function toGotify($notifiable)
@@ -161,22 +159,33 @@ class PriceAlertNotification extends Notification
 
     protected function getTitle(): string
     {
-        return ($this->isTest ? 'Test: ' : '').'Price '.$this->getChangeType().': '.$this->url->product_name_short.' ('.$this->getPriceFormatted().')';
+        $replace = ['product' => $this->url->product_name_short, 'price' => $this->getPriceFormatted()];
+        $title = $this->isIncrease()
+            ? __('Price increase: :product (:price)', $replace)
+            : __('Price drop: :product (:price)', $replace);
+
+        return $this->isTest ? __('Test: :title', ['title' => $title]) : $title;
     }
 
     protected function getSummary(): string
     {
-        $summary = $this->url->store_name.' has had a price '.$this->getChangeType().' for '.
-            $this->url->product_name_short.' - '.$this->getPriceFormatted();
+        $replace = [
+            'store' => $this->url->store_name,
+            'product' => $this->url->product_name_short,
+            'price' => $this->getPriceFormatted(),
+        ];
+        $summary = $this->isIncrease()
+            ? __(':store has had a price increase for :product - :price', $replace)
+            : __(':store has had a price drop for :product - :price', $replace);
 
         if (! is_null($this->previousPrice)) {
-            $summary .= ' (was '.CurrencyConverter::new()->formatWithOriginal(
+            $summary .= ' '.__('(was :price)', ['price' => CurrencyConverter::new()->formatWithOriginal(
                 $this->previousPrice,
                 $this->url->store?->currency,
                 $this->url->store?->locale,
                 // The previous price is converted at the rate of its own date.
                 $this->price ? $this->url->previousPrice($this->price)?->created_at : null
-            ).')';
+            )]);
         }
 
         if ($breakdown = $this->getPriceBreakdown()) {
@@ -233,16 +242,14 @@ class PriceAlertNotification extends Notification
         );
     }
 
-    protected function getChangeType(): string
+    protected function isIncrease(): bool
     {
         // A newer price can be saved before the notification is rendered.
         /** @var ?Price $latest */
         $latest = $this->price ?? $this->url->prices()->reorder('id', 'desc')->first();
         $latestPrice = $latest?->price;
 
-        return ! is_null($this->previousPrice) && ! is_null($latestPrice) && (float) $latestPrice > $this->previousPrice
-            ? 'increase'
-            : 'drop';
+        return ! is_null($this->previousPrice) && ! is_null($latestPrice) && (float) $latestPrice > $this->previousPrice;
     }
 
     protected function getUrl(): string

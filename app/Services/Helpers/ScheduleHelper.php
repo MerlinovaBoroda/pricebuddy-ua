@@ -44,6 +44,11 @@ class ScheduleHelper
         $parts = explode('_', str_replace('-', '_', trim($locale)));
         $language = strtolower($parts[0]);
 
+        // cron-translator uses the country code for Ukrainian.
+        if ($language === 'uk') {
+            return 'ua';
+        }
+
         if ($language === '') {
             return 'en';
         }

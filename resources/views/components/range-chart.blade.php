@@ -15,7 +15,7 @@
     >
         <canvas
             role="img"
-            aria-label="Price history chart for {{ $product->name ?? 'product' }}"
+            aria-label="{{ __('Price history chart for :product', ['product' => $product->title ?? __('product')]) }}"
             class="absolute inset-0 top-1 bottom-1 rounded-br-lg"
             x-ref="canvas"
             id="{{ uniqid('chart-canvas-'.$product->getKey().'-') }}"

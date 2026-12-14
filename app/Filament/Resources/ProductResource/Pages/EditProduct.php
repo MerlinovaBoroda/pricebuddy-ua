@@ -39,7 +39,7 @@ class EditProduct extends EditRecord
         return [
             ProductResource\Actions\AddUrlAction::make(),
             BaseAction::make('view')->icon(Icons::View->value)
-                ->label(__('View'))
+                ->label(__('filament-actions::view.single.label'))
                 ->resourceName('product')
                 ->resourceUrl('view', $this->record),
             Actions\DeleteAction::make()->icon(Icons::Delete->value),

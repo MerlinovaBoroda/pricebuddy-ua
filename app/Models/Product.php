@@ -220,11 +220,11 @@ class Product extends Model
             // Once the rounded hours reach a full day, show days so we never
             // render "24h" instead of "1d".
             return $hours >= 24
-                ? ((int) round($seconds / 86400)).'d'
-                : $hours.'h';
+                ? __(':daysd', ['days' => (int) round($seconds / 86400)])
+                : __(':hoursh', ['hours' => $hours]);
         }
 
-        return '<1h';
+        return '<'.__(':hoursh', ['hours' => 1]);
     }
 
     /**

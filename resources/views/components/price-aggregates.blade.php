@@ -17,10 +17,10 @@
         ),
     ])
 >
-    @foreach (['min', 'avg', 'max'] as $agg)
+    @foreach (['min' => __('Min'), 'avg' => __('Avg'), 'max' => __('Max')] as $agg => $aggLabel)
         @if (isset($aggregates[$agg]))
             <div class="text-xs text-gray-500 dark:text-gray-400 pr-2">
-                {{ ucfirst($agg) }}: {{ $aggregates[$agg] }}
+                {{ $aggLabel }}: {{ $aggregates[$agg] }}
             </div>
         @endif
     @endforeach
@@ -38,7 +38,7 @@
         <x-filament::icon
             :icon="Trend::getIcon($trend)"
             class="ml-auto w-4 text-custom-600 dark:text-custom-400"
-            title="Current price is {{ strtolower(Trend::getText($trend)) }}"
+            title="{{ __('Current price is :trend', ['trend' => mb_strtolower(Trend::getText($trend))]) }}"
         />
     @endif
 </div>

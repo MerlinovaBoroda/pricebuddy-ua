@@ -162,7 +162,7 @@
                                     <td class="pb-where__c-actions">
                                         <div class="pb-where__actions">
                                             @if ($row['url'])
-                                                <a href="{{ $row['url'] }}" target="_blank" rel="noopener noreferrer" class="pb-btn-neutral">{{ __('View') }}<x-filament::icon icon="heroicon-m-arrow-top-right-on-square" class="h-4 w-4" /></a>
+                                                <a href="{{ $row['url'] }}" target="_blank" rel="noopener noreferrer" class="pb-btn-neutral">{{ __('filament-actions::view.single.label') }}<x-filament::icon icon="heroicon-m-arrow-top-right-on-square" class="h-4 w-4" /></a>
                                             @endif
                                             @if ($row['urlId'])
                                                 @include('filament.resources.product-resource.widgets.where-to-buy-menu', ['urlId' => $row['urlId'], 'store' => $row['store']])

@@ -164,7 +164,7 @@ class DiscordProductMessage extends GenericNotificationMessage
      */
     public function asTest(): self
     {
-        $this->title = __('Test').': '.$this->title;
+        $this->title = __('Test: :title', ['title' => $this->title]);
 
         return $this;
     }

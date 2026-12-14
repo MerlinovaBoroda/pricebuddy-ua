@@ -213,12 +213,17 @@ class PriceCacheDto
 
     public function getUnitOfMeasure(): string
     {
-        return Str::singular($this->getUnitOfMeasurePlural());
+        return $this->hasDefaultUnit() ? __('unit') : Str::singular((string) $this->unitOfMeasure);
     }
 
     public function getUnitOfMeasurePlural(): string
     {
-        return $this->unitOfMeasure ?? self::DEFAULT_UNIT_OF_MEASURE;
+        return $this->hasDefaultUnit() ? __('units') : (string) $this->unitOfMeasure;
+    }
+
+    private function hasDefaultUnit(): bool
+    {
+        return in_array($this->unitOfMeasure, [null, self::DEFAULT_UNIT_OF_MEASURE], true);
     }
 
     public function getPriceFactor(): float

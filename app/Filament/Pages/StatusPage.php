@@ -31,7 +31,7 @@ class StatusPage extends Page
 
     public function getTitle(): string|Htmlable
     {
-        return static::$title ?? __('filament-panels::pages/dashboard.title');
+        return static::$title !== null ? __(static::$title) : __('filament-panels::pages/dashboard.title');
     }
 
     public function getViewData(): array

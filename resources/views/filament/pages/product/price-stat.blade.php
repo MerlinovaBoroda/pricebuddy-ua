@@ -131,7 +131,7 @@
             @if ($priceCache->isUnavailable())
                 <div class="mb-2">
                     @include('components.icon-badge', [
-                        'hoverText' => __('This item is currently :status', ['status' => strtolower($priceCache->getStockStatusLabel())]),
+                        'hoverText' => __('This item is currently :status', ['status' => mb_strtolower(__($priceCache->getStockStatusLabel()))]),
                         'label' => __($priceCache->getStockStatusLabel()),
                         'color' => $priceCache->getStockStatusColor(),
                         'icon' => $priceCache->getStockStatusIcon(),
@@ -145,7 +145,7 @@
                         'hoverText' => __('Last scrape successful was :hours hours ago', [
                             'hours' => $priceCache->getHoursSinceLastScrape() !== null
                                 ? round($priceCache->getHoursSinceLastScrape(), 2)
-                                : 'never'
+                                : __('never')
                         ]),
                         'label' => __('Last scrape :hours hrs ago', ['hours' => ceil($priceCache->getHoursSinceLastScrape())]),
                         'color' => 'warning',

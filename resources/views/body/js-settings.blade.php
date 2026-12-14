@@ -5,5 +5,5 @@ use App\Services\Helpers\CurrencyHelper;
     window.jsSettings = @js(cache()->rememberForever('body.js-settings', fn () => [
         'locale' => str_replace('_', '-', CurrencyHelper::getLocale()),
         'currency' => CurrencyHelper::getCurrency(),
-    ]))
+    ]) + ['copied' => __('Copied to clipboard')])
 </script>

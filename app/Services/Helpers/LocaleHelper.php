@@ -36,14 +36,14 @@ class LocaleHelper
     {
         return collect(Locales::getNames())
             ->mapWithKeys(fn ($name, $locale) => [
-                $locale => $locale.' ('.Locale::getDisplayLanguage($locale).')',
+                $locale => $locale.' ('.Locale::getDisplayLanguage($locale, app()->getLocale()).')',
             ])
             ->toArray();
     }
 
     public static function getAllCurrencyLocalesAsOptions(): array
     {
-        return collect(Currencies::getNames())
+        return collect(Currencies::getNames(app()->getLocale()))
             ->mapWithKeys(fn ($name, $iso) => [
                 $iso => $iso.' ('.$name.')',
             ])
