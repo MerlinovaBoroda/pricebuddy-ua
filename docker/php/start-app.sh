@@ -47,5 +47,9 @@ if [ ! -z "${LANDO_INFO}" ]; then
     pecl install xdebug && docker-php-ext-enable xdebug
 fi
 
+# The artisan commands above run as root. A log file they create on the first start is
+# not writable by Apache, and then each log message of a web request fails.
+chmod -R 777 storage/logs
+
 # Start supervisor that handles cron and apache
 supervisord -c /etc/supervisor/conf.d/supervisord.conf
