@@ -79,10 +79,10 @@ delete a store that has tracked URLs.
 ## Ukrainian stores
 
 The Ukraine preset adds Prom.ua, Foxtrot (Фокстрот), Allo (АЛЛО), MOYO, Epicentr
-(Епіцентр), Citrus (Цитрус), Telemart, MAUDAU, Kasta, KTC (КТС), ATB (АТБ) and
-Stylus. It uses `uk_UA` with prices in Ukrainian hryvnia (`UAH`). All twelve stores
-work with the HTTP scraper, so the `scraper` service is not needed for them. To add
-the preset on an existing installation, run:
+(Епіцентр), Citrus (Цитрус), Telemart, MAUDAU, Kasta, KTC (КТС), ATB (АТБ), Stylus
+and MAKEUP. It uses `uk_UA` with prices in Ukrainian hryvnia (`UAH`). MAKEUP needs the
+browser based API scraper, so keep the `scraper` service running for it. The other
+twelve stores use the HTTP scraper. To add the preset on an existing installation, run:
 
 ```bash
 docker compose exec app php artisan buddy:create-stores ukraine
@@ -103,11 +103,16 @@ To seed only Ukrainian stores on a new installation, set
 * MAUDAU sends many food and drink products to the Silpo site. Silpo blocks automated
   requests, so these products cannot be tracked.
 * For Stylus, use a link with `/uk/` after the domain to get the title in Ukrainian.
-* MAKEUP has no preset. Its product pages answer automated requests with a browser
-  check.
+* MAKEUP shows all volumes or shades of a product under one link, and selects one of
+  them. To follow a specific one, choose it as the variant of the URL. The same volume
+  can be listed twice, from Ukrainian and European stock, with different prices.
 * If a store was auto-created from a product URL before, it keeps matching first (the
   oldest matching store wins). Copy the preset's strategies onto it. Do not delete a
   store that has tracked URLs.
+
+These stores are not supported: Rozetka, Comfy, Brain, Intertop, ITbox, Silpo, EVA and
+Yakaboo. In December 2026 their home pages answered both a plain request and an ordinary
+headless browser with a Cloudflare check or a block page.
 
 ## Store name
 

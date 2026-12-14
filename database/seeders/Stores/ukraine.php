@@ -2,6 +2,7 @@
 
 use App\Enums\ScraperService;
 use App\Enums\ScraperStrategyType;
+use App\Enums\VariantSourceType;
 
 $schemaOrg = ['value' => null, 'type' => 'schema_org'];
 
@@ -318,5 +319,45 @@ return [
             'availability' => $schemaOrg,
         ],
         'settings' => $settings('https://stls.store/uk/samsung-galaxy-buds3-pro-white-sm-r630nzwasek-p1326590c102.html'),
+    ],
+    [
+        'name' => 'MAKEUP',
+        'slug' => 'makeup',
+        'domains' => [
+            ['domain' => 'makeup.com.ua'],
+            ['domain' => 'www.makeup.com.ua'],
+        ],
+        // Product pages run a browser check, so plain HTTP requests get no product. The
+        // microdata price of an unavailable product is "0", so use the visible price.
+        'scrape_strategy' => [
+            'title' => [
+                'value' => 'h1.ProductInformation__title',
+                'type' => 'selector',
+            ],
+            'price' => [
+                'value' => '.ProductBuySection__container .Price__priceCurrent',
+                'type' => 'selector',
+            ],
+            'image' => $ogImage,
+            'availability' => [
+                'value' => '.ProductBuySection__container > link[itemprop="availability"]|href',
+                'type' => 'selector',
+                'match' => $schemaStatusMatch,
+            ],
+            // Volumes and shades share one link. The same volume can be listed twice, from
+            // Ukrainian and European stock, with different ids and prices.
+            'variants' => [
+                'type' => VariantSourceType::Dom->value,
+                'value' => '.ProductBuySection__variant',
+                'options' => ['.ProductBuySection__title'],
+                'price' => 'meta[itemprop="price"]|content',
+                'id' => '|id',
+                'out_of_stock' => 'link[itemprop="availability"][href$="OutOfStock"]',
+            ],
+        ],
+        'settings' => $settings('https://makeup.com.ua/ua/product/1623708/', [
+            'scraper_service' => ScraperService::Api->value,
+            'scraper_service_settings' => 'sleep=5000',
+        ]),
     ],
 ];

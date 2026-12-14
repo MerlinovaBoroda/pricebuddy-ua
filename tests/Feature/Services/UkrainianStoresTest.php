@@ -24,6 +24,7 @@ class UkrainianStoresTest extends TestCase
     {
         parent::setUp();
 
+        config()->set('price_buddy.scraper_api_url', 'http://scraper:3000');
         Http::preventStrayRequests();
 
         $this->artisan(CreateStores::COMMAND, ['country' => 'ukraine'])->assertExitCode(0);
@@ -204,6 +205,18 @@ class UkrainianStoresTest extends TestCase
                 'https://cdn.stls.store/cdn_thumbs_webp/500-500/gallery/9c/89/3900381.jpeg.webp',
                 StockStatus::OutOfStock,
             ],
+            'MAKEUP, preselected volume' => [
+                'makeup', 'makeup-volumes',
+                'Hugo Boss BOSS Bottled Infinite', 1821.0,
+                'https://u.makeup.com.ua/b/bp/bpux38asfzdv.jpg',
+                StockStatus::InStock,
+            ],
+            'MAKEUP, out of stock with a price of 0' => [
+                'makeup', 'makeup-out-of-stock',
+                'Bosphaera Tabu', null,
+                'https://u.makeup.com.ua/u/ui/uiv707sumpi2.jpg',
+                StockStatus::OutOfStock,
+            ],
         ];
     }
 
@@ -269,6 +282,7 @@ class UkrainianStoresTest extends TestCase
             'KTC' => ['ktc'],
             'ATB' => ['atb'],
             'Stylus' => ['stylus'],
+            'MAKEUP' => ['makeup'],
         ];
     }
 
@@ -298,14 +312,32 @@ class UkrainianStoresTest extends TestCase
         ];
     }
 
-    public function test_presets_use_hryvnia_the_http_scraper_and_match_both_hosts(): void
+    public function test_makeup_reads_the_price_of_the_tracked_volume(): void
     {
-        $this->assertSame(12, Store::count());
+        $store = Store::where('slug', 'makeup')->firstOrFail();
+        $html = $this->fixture('makeup-volumes');
+
+        // Ukrainian and European stock of 50 ml have the same label, so the id decides.
+        foreach (['1626395' => 2969.0, '1626395_3' => 1910.0] as $id => $price) {
+            $result = $this->scrape($store, $html, ['variant' => ['values' => ['50ml'], 'id' => (string) $id]]);
+
+            $this->assertSame($price, CurrencyHelper::toFloat($result['price'], $store->locale, $store->currency));
+            $this->assertSame(StockStatus::InStock, ScrapeUrl::resolveStockStatus($result, $store->scrape_strategy->availability));
+        }
+    }
+
+    public function test_presets_use_hryvnia_the_expected_scraper_and_match_both_hosts(): void
+    {
+        $this->assertSame(13, Store::count());
 
         foreach (Store::all() as $store) {
             $this->assertSame('uk_UA', $store->locale, $store->slug);
             $this->assertSame('UAH', $store->currency, $store->slug);
-            $this->assertSame(ScraperService::Http->value, $store->scraper_service, $store->slug);
+            $this->assertSame(
+                $store->slug === 'makeup' ? ScraperService::Api->value : ScraperService::Http->value,
+                $store->scraper_service,
+                $store->slug,
+            );
 
             foreach ($store->domains as $domain) {
                 $match = ScrapeUrl::new('https://'.$domain['domain'].'/some-product')->getStore();
@@ -318,17 +350,21 @@ class UkrainianStoresTest extends TestCase
     }
 
     /**
+     * @param  array<string, mixed>  $options
      * @return array<string, mixed>
      */
-    protected function scrape(Store $store, string $html): array
+    protected function scrape(Store $store, string $html, array $options = []): array
     {
-        Http::fake(['*' => Http::response($html)]);
+        Http::fake([
+            'http://scraper:3000/*' => Http::response(['fullContent' => $html]),
+            '*' => Http::response($html),
+        ]);
 
         return ScrapeUrl::new($store->test_url)
             ->setMaxAttempts(1)
             ->setLogErrors(false)
             ->setSendUiNotifications(false)
-            ->scrape();
+            ->scrape($options);
     }
 
     protected function fixture(string $name): string
