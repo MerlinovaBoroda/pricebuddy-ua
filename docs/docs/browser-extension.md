@@ -27,7 +27,9 @@ git clone https://github.com/jez500/pricebuddy-browser-extensions.git
 2. Enable **Developer mode** (top right).
 3. **Load unpacked** and select the `chrome/` directory.
 
-Firefox is not supported yet.
+The original extension does not support Firefox. For Firefox 140 or newer, use the
+[Firefox version](https://github.com/MerlinovaBoroda/pricebuddy-browser-extensions) with
+Ukrainian texts.
 
 ## Configure
 

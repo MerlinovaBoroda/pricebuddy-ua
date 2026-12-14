@@ -584,6 +584,20 @@ class StoreApiTest extends TestCase
         }
     }
 
+    public function test_domain_filter_finds_the_store_of_a_section_subdomain(): void
+    {
+        $store = Store::factory()->create(['domains' => [['domain' => 'rozetka.com.ua']]]);
+        Store::factory()->create(['domains' => [['domain' => 'prom.ua']]]);
+
+        $this->getJson('/api/stores?filter[domain]=hard.rozetka.com.ua')
+            ->assertSuccessful()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $store->id);
+
+        // Sellers on Prom have their own subdomains.
+        $this->getJson('/api/stores?filter[domain]=seller.prom.ua')->assertSuccessful()->assertJsonCount(0, 'data');
+    }
+
     public function test_domain_filter_does_not_match_a_different_domain(): void
     {
         Store::factory()->create([
