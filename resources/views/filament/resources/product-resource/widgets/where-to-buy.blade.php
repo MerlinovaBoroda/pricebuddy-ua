@@ -13,6 +13,8 @@
     $isGoodToBuy = $page->card->isGoodToBuy && ! $page->mixedCurrencies;
     $ranked = count($page->inStock) > 1 && ! $page->mixedCurrencies;
     $searchEnabled = SearchService::canSearch();
+    // Prices that come from another site than the store show the date of the price.
+    $sourceNotes = $record->urls->mapWithKeys(fn (\App\Models\Url $url): array => [$url->id => $url->sourceNote()])->filter();
 @endphp
 <x-filament-widgets::widget>
     <section class="pb-panel pb-where" aria-labelledby="pb-where-heading">
@@ -76,6 +78,9 @@
                                     </div>
                                     @if ($row['pack'])
                                         <div class="pb-where__pack">{{ $row['pack'] }}</div>
+                                    @endif
+                                    @if ($sourceNotes->has($row['cache']->getUrlId()))
+                                        <div class="pb-where__pack">{{ $sourceNotes->get($row['cache']->getUrlId()) }}</div>
                                     @endif
                                 </td>
                                 <td class="pb-num pb-where__price pb-where__c-unit">

@@ -10,9 +10,11 @@ use App\Enums\ScraperStrategyType;
 use App\Enums\StockStatus;
 use App\Models\Store;
 use App\Services\Helpers\SettingsHelper;
+use App\Services\Scrapers\Providers\ProductApiProvider;
 use App\Services\Scrapers\Providers\ScraperProvider;
 use App\Services\Scrapers\Providers\ScraperProviderRegistry;
 use App\Services\Scrapers\Providers\ScraperProviderUnavailableException;
+use App\Services\Scrapers\ReportsSourceDate;
 use App\Settings\AppSettings;
 use Exception;
 use Filament\Notifications\Notification;
@@ -90,6 +92,12 @@ class ScrapeUrl
      * as a store block.
      */
     public const string PROVIDER_ERROR_KEY = 'provider_error';
+
+    /**
+     * Set when the price comes from another site than the store: the date when that site
+     * last recorded a change, or null when it is unknown. See ReportsSourceDate.
+     */
+    public const string SOURCE_DATE_KEY = 'source_date';
 
     /**
      * The stock status and matched variants for a URL that tracks a variant. Read via
@@ -294,7 +302,9 @@ class ScrapeUrl
             ! $provider instanceof ScraperProvider => __('Scraper provider ":key" is not registered', ['key' => $service]),
             $provider->hasUndecryptableSecret() => ScraperProviderUnavailableException::undecryptableSecret($provider->label())->getMessage(),
             ! $provider->isEnabled() => ScraperProviderUnavailableException::notEnabled($provider->key())->getMessage(),
-            ! $provider->supportsUrl($this->url) => __('This scraper provider cannot read this URL'),
+            ! $provider->supportsUrl($this->url) => $provider instanceof ProductApiProvider
+                ? $provider->unsupportedUrlMessage()
+                : __('This scraper provider cannot read this URL'),
             default => null,
         };
     }
@@ -316,7 +326,7 @@ class ScrapeUrl
 
             return [
                 'store' => $store,
-                'errors' => [['message' => $problem]],
+                'errors' => [['message' => $problem, self::PROVIDER_ERROR_KEY => true]],
                 self::SCRAPE_FAILED_KEY => true,
                 self::VARIANT_FILTER_KEY => self::variantFilterFromOptions($options)?->toArray(),
             ];
@@ -447,6 +457,11 @@ class ScrapeUrl
 
             $output['body'] = $page->getBody();
             $output['errors'] = $scraper->getErrors();
+
+            if ($scraper instanceof ReportsSourceDate) {
+                $output[self::SOURCE_DATE_KEY] = $scraper->getSourceDate();
+            }
+
             $output = $this->applyNotFoundPageGuards($output);
 
             if ($this->looksLikeBlockedPage($output)) {

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\ProductResource\Widgets;
 
 use App\Dto\PriceCacheDto;
 use App\Dto\VariantFilterDto;
+use App\Enums\CheckFailureReason;
 use App\Filament\Concerns\HasIgnoreShippingFields;
 use App\Filament\Forms\UrlSettingsFields;
 use App\Filament\Forms\VariantFilterFields;
@@ -156,6 +157,10 @@ class ProductUrlStats extends BaseWidget implements HasActions, HasForms
                             ->title($url->last_check_reason
                                 ? __('The check failed. The price was outside this product\'s price range, so it was not saved.')
                                 : __('The check failed. No price was found on the page.'))
+                            ->warning()->send();
+                    } elseif ($url->last_check_reason === CheckFailureReason::PriceUnconfirmed) {
+                        Notification::make('fetch_url_held')
+                            ->title($url->sourceNote())
                             ->warning()->send();
                     } else {
                         Notification::make('fetch_url')

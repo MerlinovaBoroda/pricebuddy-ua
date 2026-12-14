@@ -79,10 +79,10 @@ delete a store that has tracked URLs.
 ## Ukrainian stores
 
 The Ukraine preset adds Prom.ua, Foxtrot (Фокстрот), Allo (АЛЛО), MOYO, Epicentr
-(Епіцентр), Citrus (Цитрус), Telemart, MAUDAU, Kasta, KTC (КТС), ATB (АТБ), Stylus
-and MAKEUP. It uses `uk_UA` with prices in Ukrainian hryvnia (`UAH`). MAKEUP needs the
+(Епіцентр), Citrus (Цитрус), Telemart, MAUDAU, Kasta, KTC (КТС), ATB (АТБ), Stylus,
+MAKEUP and Rozetka. It uses `uk_UA` with prices in Ukrainian hryvnia (`UAH`). MAKEUP needs the
 browser based API scraper, so keep the `scraper` service running for it. The other
-twelve stores use the HTTP scraper. To add the preset on an existing installation, run:
+stores use the HTTP scraper, and Rozetka uses [another source](#rozetka). To add the preset on an existing installation, run:
 
 ```bash
 docker compose exec app php artisan buddy:create-stores ukraine
@@ -110,7 +110,26 @@ To seed only Ukrainian stores on a new installation, set
   oldest matching store wins). Copy the preset's strategies onto it. Do not delete a
   store that has tracked URLs.
 
-These stores are not supported: Rozetka, Comfy, Brain, Intertop, ITbox, Silpo, EVA and
+### Rozetka
+
+Rozetka answers automated requests with a Cloudflare check. PriceBuddy does not try to get
+around it. It reads the price from [BADSELLER](https://badseller.net), a public site that
+records Rozetka prices, and never sends a request to Rozetka. Paste an ordinary Rozetka
+link, also from a section such as `hard.rozetka.com.ua`.
+
+* The price is the ordinary one, not the price with the Rozetka card.
+* The listing shows when BADSELLER last recorded a change. After 30 days without one,
+  check the price in the store yourself.
+* A product that BADSELLER does not have cannot be tracked. You see this when you add it.
+* BADSELLER sometimes records a wrong price. A price below 40% of the last one is saved
+  only when a check about a day later still shows a very low price.
+* PriceBuddy reads a page at most once in 6 hours, also with a shorter check interval.
+* **Find stores** does not find Rozetka products. Add the link yourself.
+* To turn it off, use **Settings > Scraping > Scraper providers > Rozetka (BADSELLER)**.
+
+### Stores that do not work
+
+These stores are not supported: Comfy, Brain, Intertop, ITbox, Silpo, EVA and
 Yakaboo. In December 2026 their home pages answered both a plain request and an ordinary
 headless browser with a Cloudflare check or a block page.
 

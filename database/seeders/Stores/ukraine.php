@@ -3,6 +3,7 @@
 use App\Enums\ScraperService;
 use App\Enums\ScraperStrategyType;
 use App\Enums\VariantSourceType;
+use App\Services\Scrapers\Providers\Badseller\BadsellerProvider;
 
 $schemaOrg = ['value' => null, 'type' => 'schema_org'];
 
@@ -358,6 +359,24 @@ return [
         'settings' => $settings('https://makeup.com.ua/ua/product/1623708/', [
             'scraper_service' => ScraperService::Api->value,
             'scraper_service_settings' => 'sleep=5000',
+        ]),
+    ],
+    [
+        'name' => 'Rozetka',
+        'slug' => 'rozetka',
+        // The section subdomains, such as hard.rozetka.com.ua, belong to the first domain.
+        'domains' => [
+            ['domain' => 'rozetka.com.ua'],
+        ],
+        'scrape_strategy' => [
+            'title' => $schemaOrg,
+            'price' => $schemaOrg,
+            'image' => $schemaOrg,
+            'availability' => $schemaOrg,
+        ],
+        'settings' => $settings('https://rozetka.com.ua/ua/apple-iphone-18-pro-max-256gb-burgundy/p620419886/', [
+            // Rozetka blocks automated requests, so the price comes from badseller.net.
+            'scraper_service' => BadsellerProvider::KEY,
         ]),
     ],
 ];

@@ -234,6 +234,7 @@ class Store extends Model
             Arr::wrap($domains),
             fn ($domain) => filled($domain)
         ));
+        $domains = array_values(array_unique([...$domains, ...array_map(self::mainDomain(...), $domains)]));
 
         if ($domains === []) {
             return $query->whereRaw('1 = 0');
@@ -384,7 +385,24 @@ class Store extends Model
     {
         return collect($this->domains)
             ->pluck('domain')
-            ->contains($domain);
+            ->intersect([$domain, self::mainDomain((string) $domain)])
+            ->isNotEmpty();
+    }
+
+    /**
+     * The domain of a store that has a subdomain for each section, such as
+     * "hard.rozetka.com.ua". Any other domain stays the same: its subdomains can be
+     * separate stores, as on prom.ua.
+     */
+    public static function mainDomain(string $domain): string
+    {
+        foreach ((array) config('price_buddy.domains_with_sections') as $main) {
+            if (str_ends_with(strtolower($domain), '.'.$main)) {
+                return $main;
+            }
+        }
+
+        return $domain;
     }
 
     public function hasShippingStrategy(): bool
