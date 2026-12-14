@@ -18,6 +18,7 @@
     $latest = $card->latestPrice;
     $historyCount = $canManageHistory ? $record->prices()->count() : 0;
     $nextCheck = $record->nextCheckShortLabel();
+    $suggestionCount = \App\Models\ListingSuggestion::query()->whereBelongsTo($record)->forUser(auth()->id())->pending()->count();
     $verdictPanelTone = $card->verdictColour;
     // Only a user who can see the price history gets links to the unusual prices in it.
     $unusualUrl = $canManageHistory ? $record->view_url.'?tab=history&unusual=1' : null;
@@ -183,6 +184,13 @@
 
                 <div class="pb-product__grid">
                     <div class="pb-product__main">
+                        @if ($suggestionCount > 0)
+                            <x-filament::section compact class="mb-4">
+                                <x-filament::link :href="\App\Filament\Resources\ListingSuggestionResource::urlForProduct($record)" icon="heroicon-m-building-storefront">
+                                    {{ trans_choice(':count page in other stores needs your review|:count pages in other stores need your review', $suggestionCount, ['count' => $suggestionCount]) }}
+                                </x-filament::link>
+                            </x-filament::section>
+                        @endif
                         @livewire(\App\Filament\Resources\ProductResource\Widgets\ProductUrlStats::class, ['record' => $record])
                     </div>
 

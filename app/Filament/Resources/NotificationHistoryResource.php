@@ -7,6 +7,7 @@ use App\Filament\Traits\HasTranslatedLabels;
 use App\Models\Notification;
 use App\Models\User;
 use App\Notifications\AddUrlFailedNotification;
+use App\Notifications\OtherStoresNotification;
 use App\Notifications\PriceAlertNotification;
 use App\Notifications\ScrapeFailNotification;
 use App\Notifications\StockAlertNotification;
@@ -55,6 +56,7 @@ class NotificationHistoryResource extends Resource
             StockAlertNotification::class => ['label' => __('Back in stock'), 'color' => 'success', 'icon' => 'heroicon-m-check-circle'],
             ScrapeFailNotification::class => ['label' => __('Scrape error'), 'color' => 'warning', 'icon' => 'heroicon-m-exclamation-triangle'],
             AddUrlFailedNotification::class => ['label' => __('URL not added'), 'color' => 'warning', 'icon' => 'heroicon-m-link'],
+            OtherStoresNotification::class => ['label' => __('Other stores'), 'color' => 'info', 'icon' => 'heroicon-m-building-storefront'],
         ];
     }
 

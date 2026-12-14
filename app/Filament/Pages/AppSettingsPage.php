@@ -392,6 +392,7 @@ class AppSettingsPage extends SettingsPage
                         ->icon('heroicon-o-magnifying-glass')
                         ->schema([
                             $this->getScrapeSection(),
+                            $this->getOtherStoresSection(),
                             $this->getSearXngSettings(),
                             ...$this->getScraperProviderSettings(),
                         ]),
@@ -463,6 +464,16 @@ class AppSettingsPage extends SettingsPage
                 ->integer()
                 ->minValue(1)
                 ->required(),
+        ]);
+    }
+
+    protected function getOtherStoresSection(): Section
+    {
+        return self::makeSection('Find in other stores', __('Look for tracked products in the other stores that publish a product list.'), [
+            Toggle::make('find_in_other_stores')
+                ->label(__('Search automatically'))
+                ->helperText(__('Searches for each new product, and for all products once a week. The same product is added at once. A similar one waits for your review. The "Find stores" button on a product works without this.'))
+                ->columnSpanFull(),
         ]);
     }
 

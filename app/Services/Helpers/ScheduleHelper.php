@@ -5,6 +5,7 @@ namespace App\Services\Helpers;
 use App\Console\Commands\FetchAll;
 use App\Console\Commands\FetchDue;
 use App\Console\Commands\FetchExchangeRates;
+use App\Console\Commands\FindInOtherStores;
 use App\Models\UrlResearch;
 use Illuminate\Console\Scheduling\Schedule;
 use Lorisleiva\CronTranslator\CronTranslator;
@@ -89,6 +90,9 @@ class ScheduleHelper
         // conversion is off. The ECB publishes its daily rates at around 16:00 CET. It runs
         // in the background: a cache rebuild after new rates would delay the minute scrape.
         $schedule->command(FetchExchangeRates::COMMAND)->dailyAt('17:00')->withoutOverlapping(30)->runInBackground();
+        // Look for tracked products in other stores. The command does nothing while this is off.
+        // It downloads large lists slowly, so it runs in the background.
+        $schedule->command(FindInOtherStores::COMMAND)->weeklyOn(0, '2:30')->withoutOverlapping(180)->runInBackground();
         // Prune old log messages
         $schedule->command('model:prune', ['--model' => [LogMessage::class]])->daily();
         // Prune search research results.
