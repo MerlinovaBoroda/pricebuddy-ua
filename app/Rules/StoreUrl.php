@@ -81,6 +81,15 @@ class StoreUrl implements DataAwareRule, ValidationRule
                 return;
             }
 
+            // The provider knows why it has no price, eg that it does not have the product.
+            $providerError = collect((array) data_get($scrape, 'errors'))->first(fn (mixed $error): bool => (bool) data_get($error, ScrapeUrl::PROVIDER_ERROR_KEY));
+
+            if (empty($scrape['title']) && filled(data_get($providerError, 'message'))) {
+                $fail((string) data_get($providerError, 'message'));
+
+                return;
+            }
+
             $availabilityStrategy = data_get($scrape, 'store.scrape_strategy.availability');
             $isUnavailable = ScrapeUrl::resolveStockStatus($scrape, $availabilityStrategy)->isUnavailable();
 

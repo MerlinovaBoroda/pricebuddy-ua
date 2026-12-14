@@ -39,6 +39,9 @@ use Illuminate\Support\Uri;
  * @property ?Carbon $last_checked_at
  * @property ?bool $last_check_failed
  * @property ?CheckFailureReason $last_check_reason
+ * @property ?Carbon $source_updated_at
+ * @property ?float $held_price
+ * @property ?Carbon $held_price_at
  * @property string $product_name_short
  * @property string $store_name
  * @property string $buy_url
@@ -59,6 +62,16 @@ class Url extends Model
 {
     /** @use HasFactory<UrlFactory> */
     use HasFactory;
+
+    /** A price from another site below this part of the last price needs a second check. */
+    protected const float VERY_LOW_PRICE = 0.4;
+
+    /** Less than a day, because daily checks do not run at exactly the same minute. */
+    protected const int CONFIRM_AFTER_HOURS = 20;
+
+    protected const int OLD_SOURCE_DAYS = 30;
+
+    protected bool $comparesWithEarlierPrices = true;
 
     public static function booted()
     {
@@ -94,6 +107,9 @@ class Url extends Model
             'last_checked_at' => 'datetime',
             'last_check_failed' => 'boolean',
             'last_check_reason' => CheckFailureReason::class,
+            'source_updated_at' => 'datetime',
+            'held_price' => 'float',
+            'held_price_at' => 'datetime',
         ];
     }
 
@@ -448,7 +464,12 @@ class Url extends Model
         $this->forceFill([
             'url' => $newUrl,
             'store_id' => $store->getKey(),
+            'source_updated_at' => null,
+            'held_price' => null,
+            'held_price_at' => null,
         ]);
+        // The earlier prices can be of another product, so they say nothing about this one.
+        $this->comparesWithEarlierPrices = false;
 
         if ($silentStockChange) {
             $this->setStockFromScrape($scrape, $store);
@@ -696,6 +717,10 @@ class Url extends Model
                 return null;
             }
 
+            if ($scrapeResult && array_key_exists(ScrapeUrl::SOURCE_DATE_KEY, $scrapeResult)) {
+                $url->forceFill(['source_updated_at' => $scrapeResult[ScrapeUrl::SOURCE_DATE_KEY]])->saveQuietly();
+            }
+
             $stockStatus = null;
             $availabilityChanged = false;
             $availabilityStrategy = data_get($url->store, 'scrape_strategy.availability');
@@ -770,6 +795,18 @@ class Url extends Model
                 return null;
             }
 
+            $url->comparesWithEarlierPrices = $this->comparesWithEarlierPrices;
+            $this->comparesWithEarlierPrices = true;
+
+            if ($url->holdPrice($priceFloat, $scrapeResult)) {
+                $url->recordCheck(failed: false, reason: CheckFailureReason::PriceUnconfirmed);
+                $this->syncCheckFrom($url);
+                $this->forceFill($url->only(['held_price', 'held_price_at']))->syncOriginalAttributes(['held_price', 'held_price_at']);
+                $product->updatePriceCache();
+
+                return $url->prices()->latest('id')->first();
+            }
+
             // Record the check before the price: a new price rebuilds the price cache.
             $url->recordCheck(failed: false);
             $this->syncCheckFrom($url);
@@ -791,6 +828,60 @@ class Url extends Model
 
             return $record;
         });
+    }
+
+    /**
+     * Whether a very low price from another site than the store must wait. Such a site
+     * sometimes records a wrong price, and a wrong price would send an alert. The price
+     * counts when a check about a day later still shows a very low price.
+     *
+     * @param  array<string, mixed>|null  $scrapeResult
+     */
+    protected function holdPrice(float $price, ?array $scrapeResult): bool
+    {
+        if (! $scrapeResult || ! array_key_exists(ScrapeUrl::SOURCE_DATE_KEY, $scrapeResult)) {
+            return false;
+        }
+
+        $last = $this->comparesWithEarlierPrices ? $this->prices()->latest('id')->first() : null;
+        $lastPrice = (float) ($last->scraped_price ?? $last->price ?? 0);
+        $isVeryLow = $price < $lastPrice * self::VERY_LOW_PRICE;
+        $isConfirmed = $isVeryLow && $this->held_price_at?->lte(now()->subHours(self::CONFIRM_AFTER_HOURS));
+        $hold = $isVeryLow && ! $isConfirmed;
+
+        $this->forceFill([
+            'held_price' => $hold ? $price : null,
+            'held_price_at' => $hold ? ($this->held_price_at ?? now()) : null,
+        ])->saveQuietly();
+
+        return $hold;
+    }
+
+    /**
+     * A line about a price that comes from another site than the store, or null.
+     */
+    public function sourceNote(): ?string
+    {
+        if ($this->held_price !== null) {
+            return __('The price dropped to :price. It is saved when a check a day later confirms it.', [
+                'price' => CurrencyHelper::toString($this->held_price, locale: $this->store?->locale, iso: $this->store?->currency),
+            ]);
+        }
+
+        if ($this->source_updated_at === null) {
+            return null;
+        }
+
+        $date = $this->source_updated_at->isoFormat('D MMM YYYY');
+
+        return $this->hasOldSource()
+            ? __('No change recorded since :date. Check the price in the store.', ['date' => $date])
+            : __('Last change recorded :date', ['date' => $date]);
+    }
+
+    public function hasOldSource(): bool
+    {
+        return $this->source_updated_at?->lt(now()->subDays(self::OLD_SOURCE_DAYS)) ?? false;
     }
 
     /**

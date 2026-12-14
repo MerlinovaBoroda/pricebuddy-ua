@@ -7,6 +7,7 @@ use App\Enums\ScraperService;
 use App\Enums\StockStatus;
 use App\Models\Store;
 use App\Services\Helpers\CurrencyHelper;
+use App\Services\Scrapers\Providers\Badseller\BadsellerProvider;
 use App\Services\ScrapeUrl;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -328,13 +329,17 @@ class UkrainianStoresTest extends TestCase
 
     public function test_presets_use_hryvnia_the_expected_scraper_and_match_both_hosts(): void
     {
-        $this->assertSame(13, Store::count());
+        $this->assertSame(14, Store::count());
 
         foreach (Store::all() as $store) {
             $this->assertSame('uk_UA', $store->locale, $store->slug);
             $this->assertSame('UAH', $store->currency, $store->slug);
             $this->assertSame(
-                $store->slug === 'makeup' ? ScraperService::Api->value : ScraperService::Http->value,
+                match ($store->slug) {
+                    'makeup' => ScraperService::Api->value,
+                    'rozetka' => BadsellerProvider::KEY,
+                    default => ScraperService::Http->value,
+                },
                 $store->scraper_service,
                 $store->slug,
             );

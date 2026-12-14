@@ -132,4 +132,15 @@ return [
             ],
         ],
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Stores with section subdomains
+    |--------------------------------------------------------------------------
+    |
+    | These stores use subdomains for their sections, eg hard.rozetka.com.ua. All of them
+    | belong to the store with the main domain.
+    |
+    */
+    'domains_with_sections' => ['rozetka.com.ua'],
 ];

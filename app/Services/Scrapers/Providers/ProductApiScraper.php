@@ -60,7 +60,7 @@ class ProductApiScraper extends AbstractWebScraper
         $request = $this->provider->requestFor((string) $this->url);
 
         if ($request === null) {
-            $this->errors[] = ['message' => $this->provider->unsupportedUrlMessage(), 'code' => 0];
+            $this->errors[] = ['message' => $this->provider->unsupportedUrlMessage(), 'code' => 0, ScrapeUrl::PROVIDER_ERROR_KEY => true];
 
             return $this;
         }
