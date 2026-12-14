@@ -24,6 +24,7 @@ export default defineUserConfig({
         sidebar: [
             '/',
             '/installation',
+            '/installation-uk',
             '/stores',
             '/products',
             '/product-sources',

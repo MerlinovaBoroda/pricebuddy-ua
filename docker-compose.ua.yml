@@ -1,0 +1,65 @@
+# PriceBuddy with the Ukrainian interface and Ukrainian stores.
+# Setup guide: docs/docs/installation-uk.md
+#
+# Passwords and the app key come from the .env file next to this file.
+
+services:
+
+    app:
+        image: ghcr.io/merlinovaboroda/pricebuddy-ua:latest
+        restart: unless-stopped
+        ports:
+            - "${APP_PORT:-8080}:80"
+        volumes:
+            - storage:/app/storage
+        environment:
+            APP_KEY: ${APP_KEY:?Set APP_KEY in .env}
+            APP_URL: ${APP_URL:-http://localhost:8080}
+            ASSET_URL: ${APP_URL:-http://localhost:8080}
+            APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Kyiv}
+            APP_LOCALE: uk
+            APP_CURRENCY_LOCALE: uk_UA
+            DB_HOST: database
+            DB_DATABASE: pricebuddy
+            DB_USERNAME: pricebuddy
+            DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+            SCRAPER_BASE_URL: http://scraper:3000
+            # The next three are only used on the first start, with an empty database.
+            DEFAULT_STORES_COUNTRY: ukraine
+            APP_USER_EMAIL: ${APP_USER_EMAIL:?Set APP_USER_EMAIL in .env}
+            APP_USER_PASSWORD: ${APP_USER_PASSWORD:?Set APP_USER_PASSWORD in .env}
+        depends_on:
+            database:
+                condition: service_healthy
+
+    database:
+        image: mysql:8.2
+        restart: unless-stopped
+        # PriceBuddy does not use replication, and binary logs can use many GB of disk.
+        command: --skip-log-bin
+        environment:
+            MYSQL_DATABASE: pricebuddy
+            MYSQL_USER: pricebuddy
+            MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+            MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+        volumes:
+            - database:/var/lib/mysql
+        healthcheck:
+            test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+            start_period: 1m
+
+    # Only MAKEUP needs this browser. Without it the other Ukrainian stores still work.
+    scraper:
+        image: jez500/seleniumbase-scrapper:latest
+        restart: unless-stopped
+        # By default this image hides from stores that the browser is automated. It does
+        # not do that when this file exists, so an ordinary headless browser is used.
+        entrypoint: ["sh", "-c", "touch /usr/bin/chromium-browser && exec /usr/bin/tini -- /docker-entrypoint-api.sh"]
+        shm_size: 512m
+
+volumes:
+    storage:
+    database:
