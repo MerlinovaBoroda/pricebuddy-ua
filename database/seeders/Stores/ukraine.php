@@ -199,4 +199,124 @@ return [
         ],
         'settings' => $settings('https://telemart.ua/ua/products/gigabyte-245-gs25f2a-black/'),
     ],
+    [
+        'name' => 'MAUDAU',
+        'slug' => 'maudau',
+        'domains' => [
+            ['domain' => 'maudau.com.ua'],
+            ['domain' => 'www.maudau.com.ua'],
+        ],
+        // A category page also has a Product JSON-LD, with the lowest price of the whole
+        // category, so the title and price come from elements of the product page only.
+        'scrape_strategy' => [
+            'title' => [
+                'value' => 'h1[product-testid="productTitle"]',
+                'type' => 'selector',
+            ],
+            'price' => [
+                'value' => '[data-testid="productSideBlock"] [data-testid="finalPrice"]',
+                'type' => 'selector',
+            ],
+            'image' => $ogImage,
+            'availability' => $schemaOrg,
+        ],
+        'settings' => $settings('https://maudau.com.ua/product/termos-fissman-350-ml-lilovyi-9630'),
+    ],
+    [
+        'name' => 'Kasta',
+        'slug' => 'kasta',
+        'domains' => [
+            ['domain' => 'kasta.ua'],
+            ['domain' => 'www.kasta.ua'],
+        ],
+        // The page also shows lower prices that need a Kasta card. The JSON-LD has the
+        // price for everyone.
+        'scrape_strategy' => [
+            'title' => $schemaOrg,
+            'price' => $schemaOrg,
+            'image' => $schemaOrg,
+            'availability' => $schemaOrg,
+        ],
+        'settings' => $settings('https://kasta.ua/uk/product/30583928:33126731/'),
+    ],
+    [
+        'name' => 'КТС',
+        'slug' => 'ktc',
+        'domains' => [
+            ['domain' => 'ktc.ua'],
+            ['domain' => 'www.ktc.ua'],
+        ],
+        // A sold product has no Product JSON-LD and no price.
+        'scrape_strategy' => [
+            'title' => [
+                'value' => 'h1.product__title',
+                'type' => 'selector',
+            ],
+            'price' => $schemaOrg,
+            'image' => $ogImage,
+            'availability' => [
+                'value' => '.product__availability',
+                'type' => 'selector',
+                'match' => [
+                    'out_of_stock' => ['type' => 'regex', 'value' => 'продано|немає'],
+                    'back_order' => ['type' => 'regex', 'value' => 'під замовлення'],
+                    'pre_order' => ['type' => 'regex', 'value' => 'передзамовлення'],
+                    'default' => 'in_stock',
+                ],
+            ],
+        ],
+        'settings' => $settings('https://ktc.ua/goods/smartfon_samsung_galaxy_a37_5g_8256gb_charcoal_sm_a376bzageuc.html'),
+    ],
+    [
+        'name' => 'АТБ',
+        'slug' => 'atb',
+        'domains' => [
+            ['domain' => 'atbmarket.com'],
+            ['domain' => 'www.atbmarket.com'],
+        ],
+        // The JSON-LD name is the long page title, so use the heading. An unavailable
+        // product has no Product JSON-LD, and its og:image is the store logo.
+        'scrape_strategy' => [
+            'title' => [
+                'value' => 'h1.product-page__title',
+                'type' => 'selector',
+            ],
+            'price' => $schemaOrg,
+            'image' => $schemaOrg,
+            'availability' => [
+                'value' => '.available-tag__text',
+                'type' => 'selector',
+                'match' => [
+                    'out_of_stock' => ['type' => 'regex', 'value' => 'немає|нет в наличии'],
+                    'default' => 'in_stock',
+                ],
+            ],
+        ],
+        'settings' => $settings('https://www.atbmarket.com/product/pasta-zubna-100-ml-lacalut-aktiv-herbal-zahist-vid-parodontitu-kup'),
+    ],
+    [
+        'name' => 'Stylus',
+        'slug' => 'stylus',
+        'domains' => [
+            ['domain' => 'stls.store'],
+            ['domain' => 'www.stls.store'],
+            ['domain' => 'stylus.ua'],
+            ['domain' => 'www.stylus.ua'],
+        ],
+        // Removed products redirect to a category page that has a Product JSON-LD with the
+        // price of another product, so use elements of the product page only.
+        'scrape_strategy' => [
+            'title' => [
+                'value' => 'h1.product-title',
+                'type' => 'selector',
+            ],
+            'price' => [
+                'value' => 'meta[property="product:price.amount"]|content',
+                'type' => 'selector',
+            ],
+            'image' => $ogImage,
+            'availability' => $schemaOrg,
+        ],
+        'settings' => $settings('https://stls.store/uk/samsung-galaxy-buds3-pro-white-sm-r630nzwasek-p1326590c102.html'),
+    ],
 ];

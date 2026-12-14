@@ -35,7 +35,7 @@ class UkrainianStoresTest extends TestCase
         string $fixture,
         string $title,
         ?float $price,
-        string $image,
+        ?string $image,
         StockStatus $status,
     ): void {
         $store = Store::where('slug', $slug)->firstOrFail();
@@ -54,7 +54,7 @@ class UkrainianStoresTest extends TestCase
     }
 
     /**
-     * @return array<string, array{string, string, string, ?float, string, StockStatus}>
+     * @return array<string, array{string, string, string, ?float, ?string, StockStatus}>
      */
     public static function productPages(): array
     {
@@ -144,6 +144,66 @@ class UkrainianStoresTest extends TestCase
                 'https://img.telemart.ua/906184-1247491/asus-265-rog-swift-oled-pg27ucwm-90lm0cy1-b01971-black.jpg',
                 StockStatus::OutOfStock,
             ],
+            'MAUDAU, discounted' => [
+                'maudau', 'maudau-in-stock',
+                'Термос Fissman 350 мл ліловий (9630)', 379.0,
+                'https://image.maudau.com.ua/webp/size/lg/products/1b/fa/79/1bfa79483b06d206daeecf90fcf6a51e.jpg',
+                StockStatus::InStock,
+            ],
+            'Kasta, discounted with a lower card price' => [
+                'kasta', 'kasta-in-stock',
+                'Страйпи фруктово-ягідні Асорті, 98 г Bob Snail (378176703)', 119.0,
+                'https://cdn.kasta.ua/image/460/s3/supplier_provided_link/feed/858/8a6/a66/4c7/8ce/4e9/076/e8c/c0c.jpeg',
+                StockStatus::InStock,
+            ],
+            'Kasta, out of stock' => [
+                'kasta', 'kasta-out-of-stock',
+                'Чорні кросівки чоловічі демісезон No Brand', 3485.0,
+                'https://cdn.kasta.ua/image/460/s3/supplier_provided_link/feed/ef1/30f/258/43d/90b/062/fd1/8c7/a8f.jpeg',
+                StockStatus::OutOfStock,
+            ],
+            'KTC, discounted' => [
+                'ktc', 'ktc-in-stock',
+                'Смартфон Samsung Galaxy A37 5G 8/256GB Charcoal (SM-A376BZAGEUC)', 24299.0,
+                'https://img.ktc.ua/img/base/1_sq/7/841927.jpg',
+                StockStatus::InStock,
+            ],
+            'KTC, made to order' => [
+                'ktc', 'ktc-back-order',
+                'Крісло GamePro FGC750 Fabric Dark Blue (FGC750DB)', 11999.0,
+                'https://img.ktc.ua/img/base/1_sq/5/603355.jpg',
+                StockStatus::BackOrder,
+            ],
+            'KTC, sold without a price' => [
+                'ktc', 'ktc-sold',
+                'Електрична зубна щітка Laifen Wave PRO Pink (1TB92-P-XX-PK-002)', null,
+                'https://img.ktc.ua/img/base/1_sq/4/883794.jpg',
+                StockStatus::OutOfStock,
+            ],
+            'ATB, with a lower card price' => [
+                'atb', 'atb-card-price',
+                'Горілка 0,5 л Українська Класична 40% об ск/бут', 121.9,
+                'https://src.zakaz.atbmarket.com/cache/photos/107509/catalog_product_main_107509.jpg',
+                StockStatus::InStock,
+            ],
+            'ATB, out of stock without a price' => [
+                'atb', 'atb-out-of-stock',
+                'Льодоступи з 10 шипами', null,
+                null,
+                StockStatus::OutOfStock,
+            ],
+            'Stylus, discounted' => [
+                'stylus', 'stylus-in-stock',
+                'Наушники Samsung Galaxy Buds3 Pro White (SM-R630NZWA)', 7211.0,
+                'https://cdn.stls.store/cdn_thumbs_webp/500-500/gallery/38/70/3530898.jpeg.webp',
+                StockStatus::InStock,
+            ],
+            'Stylus, out of stock' => [
+                'stylus', 'stylus-out-of-stock',
+                'Смартфон CMF by Nothing Phone 2 Pro 8/256Gb Orange', 12499.0,
+                'https://cdn.stls.store/cdn_thumbs_webp/500-500/gallery/9c/89/3900381.jpeg.webp',
+                StockStatus::OutOfStock,
+            ],
         ];
     }
 
@@ -204,12 +264,43 @@ class UkrainianStoresTest extends TestCase
             'Epicentr' => ['epicentr'],
             'Citrus' => ['citrus'],
             'Telemart' => ['telemart'],
+            'MAUDAU' => ['maudau'],
+            'Kasta' => ['kasta'],
+            'KTC' => ['ktc'],
+            'ATB' => ['atb'],
+            'Stylus' => ['stylus'],
+        ];
+    }
+
+    /**
+     * A category page of these stores has a Product JSON-LD with the price of another
+     * product. Stylus redirects removed products to such a page.
+     */
+    #[DataProvider('categoryPagesWithProductData')]
+    public function test_product_data_of_a_category_page_is_ignored(string $slug): void
+    {
+        $store = Store::where('slug', $slug)->firstOrFail();
+        $result = $this->scrape($store, $this->fixture($slug.'-category'));
+
+        $this->assertNull($result['title']);
+        $this->assertNull($result['price']);
+        $this->assertFalse(ScrapeUrl::hasStockResult($result, $store->scrape_strategy->availability));
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function categoryPagesWithProductData(): array
+    {
+        return [
+            'MAUDAU' => ['maudau'],
+            'Stylus' => ['stylus'],
         ];
     }
 
     public function test_presets_use_hryvnia_the_http_scraper_and_match_both_hosts(): void
     {
-        $this->assertSame(7, Store::count());
+        $this->assertSame(12, Store::count());
 
         foreach (Store::all() as $store) {
             $this->assertSame('uk_UA', $store->locale, $store->slug);
