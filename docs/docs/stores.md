@@ -76,6 +76,29 @@ so the command creates a second store and leaves the old one unchanged. Instead,
 copy the preset's strategy and scraper settings onto the existing store. Do not
 delete a store that has tracked URLs.
 
+## Ukrainian stores
+
+The Ukraine preset adds Prom.ua, Foxtrot (Фокстрот), Allo (АЛЛО), MOYO, Epicentr
+(Епіцентр), Citrus (Цитрус) and Telemart. It uses `uk_UA` with prices in Ukrainian
+hryvnia (`UAH`). All seven stores work with the HTTP scraper, so the `scraper`
+service is not needed for them. To add the preset on an existing installation, run:
+
+```bash
+docker compose exec app php artisan buddy:create-stores ukraine
+```
+
+To seed only Ukrainian stores on a new installation, set
+`DEFAULT_STORES_COUNTRY=ukraine`.
+
+* Use the link of one product, not of a category or a search page.
+* Epicentr and Telemart remove the price when a product is out of stock. You can
+  still add the product. The price appears when it is back in stock.
+* Prom and MOYO redirect some removed products to a category page. PriceBuddy then
+  reports a scrape error, because the page has no product.
+* If a store was auto-created from a product URL before, it keeps matching first (the
+  oldest matching store wins). Copy the preset's strategies onto it. Do not delete a
+  store that has tracked URLs.
+
 ## Store name
 
 As you would expect, this is just used for store identification in the UI.
