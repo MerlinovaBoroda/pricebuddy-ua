@@ -43,6 +43,7 @@ class CreateHandler extends Handlers
             userId: auth()->id(),
             createStore: data_get($values, 'create_store', false),
             variant: data_get($values, 'variant'),
+            problem: $problem,
         );
 
         if ($urlModel) {
@@ -61,7 +62,7 @@ class CreateHandler extends Handlers
         }
 
         return response()->json([
-            'message' => 'Unable to create product, check the logs',
+            'message' => $problem ?? __('Unable to create product, check the logs'),
         ], 422);
     }
 }

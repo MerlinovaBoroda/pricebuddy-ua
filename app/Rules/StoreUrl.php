@@ -56,11 +56,12 @@ class StoreUrl implements DataAwareRule, ValidationRule
         // When AI self-healing is enabled, defer store/scrape validation to
         // Url::createFromUrl, which builds or repairs the store config via AI and
         // surfaces its own error if it ultimately cannot. Only URL format is enforced here.
-        if (IntegrationHelper::isFeatureEnabled(AiFeature::Healing)) {
+        // AI cannot repair a store that opted out or reads an API instead of a page.
+        $store = ScrapeUrl::new($value)->getStore();
+
+        if (IntegrationHelper::isFeatureEnabled(AiFeature::Healing) && ! $store?->ai_self_healing_disabled) {
             return;
         }
-
-        $store = ScrapeUrl::new($value)->getStore();
 
         $shouldCreateStore = data_get($this->data, 'data.create_store', true);
 
@@ -82,10 +83,10 @@ class StoreUrl implements DataAwareRule, ValidationRule
             }
 
             // The provider knows why it has no price, eg that it does not have the product.
-            $providerError = collect((array) data_get($scrape, 'errors'))->first(fn (mixed $error): bool => (bool) data_get($error, ScrapeUrl::PROVIDER_ERROR_KEY));
+            $providerError = ScrapeUrl::providerError($scrape);
 
-            if (empty($scrape['title']) && filled(data_get($providerError, 'message'))) {
-                $fail((string) data_get($providerError, 'message'));
+            if (empty($scrape['title']) && $providerError !== null) {
+                $fail($providerError);
 
                 return;
             }

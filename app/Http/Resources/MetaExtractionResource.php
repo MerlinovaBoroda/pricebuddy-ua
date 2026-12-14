@@ -41,6 +41,10 @@ class MetaExtractionResource extends JsonResource
             // Empty object (serialises to `{}`, not `null`) keeps the `store` field shape stable
             // for API clients even when no store could be resolved or detected.
             'store' => $store ? new StoreResource($store) : (object) [],
+            // Why the store's scraper provider has no price, eg that it does not have the
+            // product. Null for any other problem.
+            /** @var ?string */
+            'problem' => data_get($this->resource, 'problem'),
             // Always present, so a client can explain a thin result ("AI detection timed out")
             // rather than silently showing empty fields.
             'healing' => ($healing instanceof HealingOutcomeDto ? $healing : new HealingOutcomeDto)->toArray(),

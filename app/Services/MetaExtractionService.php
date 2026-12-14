@@ -356,6 +356,7 @@ class MetaExtractionService
             'description' => data_get($result, 'description'),
             'availability' => data_get($result, 'availability'),
             'store' => data_get($result, 'store'),
+            'problem' => $price === null || $price === '' ? ScrapeUrl::providerError($result) : null,
         ];
     }
 }
