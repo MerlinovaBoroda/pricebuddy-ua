@@ -3,6 +3,7 @@ on:
     branches: [main, ua]
     tags: ['v*']
   pull_request:
+  workflow_dispatch:
 
 name: CI
 
@@ -86,7 +87,7 @@ jobs:
 
   # Image of the Ukrainian fork, built from the ua branch.
   docker_ua:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/ua'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/ua'
     needs: tests
     runs-on: ubuntu-latest
     permissions:
