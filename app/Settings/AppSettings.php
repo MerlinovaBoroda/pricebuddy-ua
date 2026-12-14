@@ -26,6 +26,11 @@ class AppSettings extends Settings
 
     public int $scrape_retry_delay_minutes = 15;
 
+    /**
+     * Look for a new product in other stores, and for all products once a week.
+     */
+    public bool $find_in_other_stores = false;
+
     public array $notification_services = [];
 
     public array $integrated_services = [];

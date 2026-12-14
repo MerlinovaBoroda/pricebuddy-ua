@@ -88,6 +88,7 @@ class ViewProduct extends ViewRecord
         return [
             ProductResource\Actions\AddUrlAction::make()->extraAttributes(['class' => 'pb-desktop-only']),
             ProductResource\Actions\FetchAction::make()->extraAttributes(['class' => 'pb-desktop-only']),
+            ProductResource\Actions\FindInOtherStoresAction::make()->extraAttributes(['class' => 'pb-desktop-only']),
             $this->editProductAction('edit_product')->extraAttributes(['class' => 'pb-desktop-only']),
             // On a phone the header actions sit in a bar at the bottom of the screen.
             // The thumb zone goes to Buy. The admin actions go in a menu.
@@ -103,6 +104,7 @@ class ViewProduct extends ViewRecord
                 // The desktop actions keep the shortcuts, so one key press runs once.
                 ProductResource\Actions\AddUrlAction::make('add_url_menu')->keyBindings(null),
                 ProductResource\Actions\FetchAction::make('fetch_menu')->keyBindings(null),
+                ProductResource\Actions\FindInOtherStoresAction::make('find_in_other_stores_menu'),
                 $this->editProductAction('edit_product_menu')->keyBindings(null),
             ])
                 ->label(__('More'))

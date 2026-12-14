@@ -114,6 +114,32 @@ These stores are not supported: Rozetka, Comfy, Brain, Intertop, ITbox, Silpo, E
 Yakaboo. In December 2026 their home pages answered both a plain request and an ordinary
 headless browser with a Cloudflare check or a block page.
 
+## Find a product in other stores
+
+The **Find stores** button on a product looks for it in Telemart, KTC, Stylus,
+Citrus, Foxtrot, Allo and Epicentr, if you have these stores. They publish lists of their
+products (sitemaps). The search reads these lists and does not use the search pages of
+the stores. It runs in the background and ends with one notification.
+
+* **The same product** is added at once. It has the same model code, or the same name,
+  memory, size and colour.
+* **A similar product** goes to the **To review** page. Its name is longer or
+  shorter. The same product also goes there when its price is below half or above twice
+  the current price. Choose **Same product** or **Not the same**. Until then it does not affect prices or alerts.
+* Other products, accessories, used or demo items, and similar names with a very
+  different price are ignored. A page that was
+  checked or rejected is not suggested again.
+
+To search for each new product, and for all products on Sunday night, turn on
+**Settings > Scraping > Find in other stores > Search automatically**. It is off by default.
+
+The lists are downloaded during the first search, and then at most once a week. Price
+checks wait while the first search downloads them. The search opens at most three pages
+of a store for one product, with the pause from the scrape settings.
+
+Names with a model code, such as `SM-A376BZAGEUC`, work best. Stores write food and
+cosmetics names in many ways, so few of them match.
+
 ## Store name
 
 As you would expect, this is just used for store identification in the UI.

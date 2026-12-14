@@ -189,7 +189,7 @@ class ViewProductOverviewTest extends TestCase
 
         $this->assertMatchesRegularExpression('/href="https:\/\/example\.com\/item"[^>]*pb-phone-only|pb-phone-only[^>]*href="https:\/\/example\.com\/item"/s', $html);
         $this->assertStringContainsString('pb-phone-only pb-phone-menu', $html);
-        $this->assertSame(3, substr_count($html, 'pb-desktop-only'));
+        $this->assertSame(4, substr_count($html, 'pb-desktop-only'));
     }
 
     public function test_overview_and_insights_name_the_same_store_when_prices_tie(): void

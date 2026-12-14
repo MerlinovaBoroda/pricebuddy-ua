@@ -9,6 +9,7 @@ use App\Enums\StockStatus;
 use App\Enums\Trend;
 use App\Events\NotifyPriceChangeEvent;
 use App\Filament\Actions\BaseAction;
+use App\Jobs\FindInOtherStoresJob;
 use App\Services\CurrencyConverter;
 use App\Services\Helpers\CurrencyHelper;
 use App\Services\Helpers\SettingsHelper;
@@ -113,6 +114,13 @@ class Product extends Model
             // Delete all related urls, should cascade to prices.
             $product->urls()->delete();
             ProductListSegments::forget((int) $product->user_id);
+        });
+
+        static::created(function (Product $product): void {
+            // Wait, so that the product has its first listing and price.
+            if (SettingsHelper::getSetting('find_in_other_stores', false)) {
+                FindInOtherStoresJob::start($product, delaySeconds: 60);
+            }
         });
 
         static::saved(function (Product $product): void {
