@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ProductResource\Widgets;
 
 use App\Filament\Traits\HasLoadingMessage;
+use App\Models\Price;
 use App\Models\Product;
 use App\Models\Url;
 use App\Providers\Filament\AdminPanelProvider;
@@ -81,15 +82,22 @@ class PriceHistoryChart extends ChartWidget
         $urlIds = $history->keys()->sort()->values()->all();
         $urls = Url::findMany($urlIds)->sortBy('id')->values();
 
+        $importedDays = $this->importedDays($urlIds);
+
         foreach ($urls as $url) {
             $data = $history->get($url->id);
             $color = self::storeColor($url->id, $urlIds);
+            $imported = $importedDays[$url->id] ?? [];
 
             $datasets[] = [
                 'label' => $url->store?->name,
                 'data' => $data,
                 'backgroundColor' => 'rgba('.$color.', 0.4)',
                 'borderColor' => 'rgba('.$color.', 0.9)',
+                // Prices imported from the Internet Archive are drawn as hollow points.
+                'pointBackgroundColor' => $imported === [] ? 'rgba('.$color.', 0.4)' : collect($data)->keys()
+                    ->map(fn (string $date): string => isset($imported[$date]) ? 'rgba(0, 0, 0, 0)' : 'rgba('.$color.', 0.4)')
+                    ->all(),
                 // Store lines are not filled. Filled areas stack and hide the
                 // best-price and average lines.
                 'fill' => false,
@@ -157,6 +165,30 @@ class PriceHistoryChart extends ChartWidget
             'datasets' => $datasets,
             'labels' => $labels,
         ];
+    }
+
+    /**
+     * The days with a price imported from the Internet Archive, by listing.
+     *
+     * @param  list<int>  $urlIds
+     * @return array<int, array<string, true>>
+     */
+    protected function importedDays(array $urlIds): array
+    {
+        if ($urlIds === []) {
+            return [];
+        }
+
+        $days = [];
+        Price::query()
+            ->whereIn('url_id', $urlIds)
+            ->where('source', Price::SOURCE_ARCHIVE)
+            ->get(['url_id', 'created_at'])
+            ->each(function (Price $price) use (&$days): void {
+                $days[(int) $price->url_id][$price->created_at->toDateString()] = true;
+            });
+
+        return $days;
     }
 
     protected function getOptions(): array

@@ -143,4 +143,24 @@ return [
     |
     */
     'domains_with_sections' => ['rozetka.com.ua'],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Old prices from the Internet Archive.
+    |--------------------------------------------------------------------------
+    |
+    | The "Import old prices" action reads old copies of each listing's page.
+    | It stays gentle: a few copies a listing, a pause between requests, and
+    | it stops at the first "too many requests" answer.
+    |
+    */
+    'archive_import' => [
+        'cdx_url' => 'https://web.archive.org/cdx/search/cdx',
+        'copy_url' => 'https://web.archive.org/web/{timestamp}id_/{url}',
+        'days' => 365,
+        'max_copies' => 30,
+        'pause_seconds' => 5,
+        'timeout_seconds' => 30,
+        'user_agent' => 'PriceBuddy (self-hosted price tracker; old price import)',
+    ],
 ];

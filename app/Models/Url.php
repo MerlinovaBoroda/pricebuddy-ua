@@ -696,7 +696,7 @@ class Url extends Model
         // The variant changed while this was being scraped. The change already saved the
         // new variant's stock and price, so keep them rather than write the old one's.
         if ($variantState === self::VARIANT_SCRAPE_STALE) {
-            return $this->prices()->latest('id')->first();
+            return $this->prices()->whereNull('prices.source')->latest('id')->first();
         }
 
         if ($needsPrice) {
@@ -761,7 +761,7 @@ class Url extends Model
 
                 // An unavailable listing without a price is not a failed scrape.
                 return $unavailableWithoutPrice
-                    ? ($url->prices()->latest('id')->first() ?? true)
+                    ? ($url->prices()->whereNull('prices.source')->latest('id')->first() ?? true)
                     : null;
             }
 
@@ -806,7 +806,7 @@ class Url extends Model
                 $this->forceFill($url->only(['held_price', 'held_price_at']))->syncOriginalAttributes(['held_price', 'held_price_at']);
                 $product->updatePriceCache();
 
-                return $url->prices()->latest('id')->first();
+                return $url->prices()->whereNull('prices.source')->latest('id')->first();
             }
 
             // Record the check before the price: a new price rebuilds the price cache.
@@ -845,7 +845,7 @@ class Url extends Model
             return false;
         }
 
-        $last = $this->comparesWithEarlierPrices ? $this->prices()->latest('id')->first() : null;
+        $last = $this->comparesWithEarlierPrices ? $this->prices()->whereNull('prices.source')->latest('id')->first() : null;
         $lastPrice = (float) ($last->scraped_price ?? $last->price ?? 0);
         $isVeryLow = $price < $lastPrice * self::VERY_LOW_PRICE;
         $isConfirmed = $isVeryLow && $this->held_price_at?->lte(now()->subHours(self::CONFIRM_AFTER_HOURS));
@@ -1041,6 +1041,7 @@ class Url extends Model
     {
         /** @var ?Price */
         return $this->prices()
+            ->whereNull('prices.source')
             ->reorder('id', 'desc')
             ->where('id', '<', $price->getKey())
             ->first();

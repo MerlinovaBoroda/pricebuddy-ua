@@ -23,12 +23,22 @@ use Illuminate\Database\Eloquent\Relations\HasOneThrough;
  * @property ?float $scraped_price
  * @property ?array $price_adjustments
  * @property ?AdjustedPriceDto $adjusted_price
+ * @property ?string $source
+ * @property int $url_id
  * @property Carbon $created_at
  */
 class Price extends Model
 {
     /** @use HasFactory<UrlFactory> */
     use HasFactory;
+
+    /**
+     * A price imported from an old copy of the page in the Internet Archive. A price
+     * with no source is one that PriceBuddy checked itself. Imported prices are older
+     * than the first check of their listing but have higher ids, so code that takes the
+     * newest or oldest checked price leaves them out.
+     */
+    public const string SOURCE_ARCHIVE = 'archive';
 
     protected $guarded = [];
 
@@ -46,6 +56,11 @@ class Price extends Model
             // Dispatch event.
             PriceCreatedEvent::dispatch($price);
         });
+    }
+
+    public function isImported(): bool
+    {
+        return $this->source !== null;
     }
 
     /***************************************************
