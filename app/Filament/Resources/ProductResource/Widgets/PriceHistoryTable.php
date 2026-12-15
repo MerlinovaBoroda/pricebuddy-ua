@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\ProductResource\Widgets;
 
 use App\Filament\Traits\HasLoadingMessage;
+use App\Jobs\ImportArchivePricesJob;
 use App\Models\Price;
 use App\Models\Product;
 use App\Models\Url;
@@ -230,6 +231,34 @@ class PriceHistoryTable extends Widget implements HasForms, HasTable
                     ->extraAttributes(fn (Price $record): array => ['class' => 'tabular-nums '.$this->changeClass($this->priceChanges()[$record->getKey()] ?? null)]),
                 TextColumn::make('unit_price')->label(__('Unit price'))->alignEnd()->extraAttributes(['class' => 'tabular-nums'])
                     ->formatStateUsing(fn (Price $record): string => $this->formatPrice($record, 'unit_price')),
+                TextColumn::make('source')->label(__('Source'))->badge()->color('gray')
+                    ->formatStateUsing(fn (?string $state): string => $state === Price::SOURCE_ARCHIVE ? __('Internet Archive') : (string) $state)
+                    ->placeholder('—'),
+            ])
+            ->headerActions([
+                TableAction::make('import_archive_prices')->label(__('Import old prices'))->icon('heroicon-o-clock')->color('gray')
+                    ->requiresConfirmation()
+                    ->modalIcon('heroicon-o-clock')
+                    ->modalHeading(__('Import old prices?'))
+                    ->modalDescription(__('PriceBuddy sends the address of each store page of this product to the Internet Archive (web.archive.org) and reads prices from old copies of those pages, for the days before your first check. It runs in the background and can take several minutes. Imported prices are marked and never send alerts.'))
+                    ->modalSubmitActionLabel(__('Import'))
+                    ->action(function (): void {
+                        Gate::forUser($this->actor())->authorize('update', $this->getRecord());
+
+                        if (ImportArchivePricesJob::start($this->getRecord())) {
+                            Notification::make()->title(__('Importing old prices in the background'))->body(__('You will get a notice when it is done.'))->success()->send();
+                        } else {
+                            Notification::make()->title(__('An import of old prices is already running'))->warning()->send();
+                        }
+                    }),
+                TableAction::make('delete_archive_prices')->label(__('Delete imported prices'))->icon('heroicon-o-trash')->color('danger')
+                    ->visible(fn (): bool => $this->importedPriceIds() !== [])
+                    ->requiresConfirmation()
+                    ->mountUsing(fn () => $this->prepareDeletion($this->importedPriceIds()))
+                    ->modalHeading(fn (): string => __('Delete :count imported prices?', ['count' => $this->pendingDeletionCount]))
+                    ->modalDescription(__('This removes every price imported from the Internet Archive and recalculates the chart and statistics. Prices that PriceBuddy checked itself are kept.'))
+                    ->modalSubmitActionLabel(__('Delete records'))
+                    ->action(fn () => $this->deleteConfirmed()),
             ])
             ->actions([
                 TableAction::make('delete')->label(__('Delete'))->icon('heroicon-o-trash')->color('danger')
@@ -484,6 +513,20 @@ class PriceHistoryTable extends Widget implements HasForms, HasTable
         $this->flushCachedTableRecords();
         $this->dispatch(self::UPDATED_EVENT);
         Notification::make()->title($count === 1 ? __('Price record deleted') : __(':count price records deleted', ['count' => $count]))->success()->send();
+    }
+
+    /**
+     * The ids of this product's prices imported from the Internet Archive.
+     *
+     * @return array<int, int>
+     */
+    public function importedPriceIds(): array
+    {
+        return app(PriceHistoryCleanup::class)->query($this->actor(), $this->getRecord())
+            ->where('prices.source', Price::SOURCE_ARCHIVE)
+            ->pluck('prices.id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
     }
 
     protected function actor(): User

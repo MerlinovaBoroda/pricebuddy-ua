@@ -833,7 +833,7 @@ class Product extends Model
 
                 // Get last scraped price.
                 /** @var ?Price $lastScrapedPrice */
-                $lastScrapedPrice = $url->prices()->latest('id')->first();
+                $lastScrapedPrice = $url->prices()->whereNull('prices.source')->latest('id')->first();
                 $lastScrapedTimestamp = $lastScrapedPrice?->created_at;
                 $adjustedPrice = $lastScrapedPrice?->adjusted_price;
 
@@ -1141,7 +1141,8 @@ class Product extends Model
             // Get first price. Keep it, because each listing check needs it.
             if ($this->firstPriceMemo === null) {
                 /** @var ?Price $oldest */
-                $oldest = $this->prices()->oldest('prices.created_at')->first();
+                // Imported prices do not move the starting point of an alert the user set up.
+                $oldest = $this->prices()->whereNull('prices.source')->oldest('prices.created_at')->first();
                 $this->firstPriceMemo = $oldest;
             }
             $firstPriceModel = $this->firstPriceMemo;
