@@ -299,7 +299,7 @@ class ArchivePriceImporterTest extends TestCase
 
         $notification = $this->user->notifications()->latest()->first();
         $this->assertSame(ArchivePricesNotification::class, $notification->type);
-        $this->assertStringContainsString('Imported 2 old prices from the Internet Archive.', $notification->data['body']);
+        $this->assertStringContainsString('Imported 2 old prices.', $notification->data['body']);
         $this->assertFalse(ImportArchivePricesJob::isRunning($this->product));
 
         // The chart and statistics include the old prices.
@@ -316,7 +316,7 @@ class ArchivePriceImporterTest extends TestCase
 
         $body = (new ArchivePricesNotification($this->product, $result))->toDatabase($this->user)['body'];
 
-        $this->assertSame('Імпортовано 2 старі ціни з Інтернет-архіву. 5 цін пропущено, бо вони далекі від звичайної.', $body);
+        $this->assertSame('Імпортовано 2 старі ціни. 5 цін пропущено, бо вони далекі від звичайної.', $body);
     }
 
     public function test_the_history_tab_starts_an_import(): void

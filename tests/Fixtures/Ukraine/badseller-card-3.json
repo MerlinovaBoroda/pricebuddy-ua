@@ -1,0 +1,203 @@
+{
+ "data": {
+  "productInfo": {
+   "id": 3,
+   "name": "Віскі Johnnie Walker Red Label витримка 4 роки 1 л 40% (5000267013602)",
+   "nameNormalized": "Віскі Johnnie Walker Red Label витримка 4 роки 1 л 40%",
+   "slug": "viski-johnnie-walker-red-label-vitrimka-4-roki-1-l-40-5000267013602",
+   "image": "https://badseller.net/media/uploads/23/08/08/295d0db921427585be2f20fd364ff7e9.jpg",
+   "dimensions": {
+    "unit": "l",
+    "value": 1,
+    "quantity": 1,
+    "alcoholPercent": 40
+   }
+  },
+  "shops": {
+   "1": {
+    "id": 1,
+    "name": "Rozetka"
+   },
+   "18": {
+    "id": 18,
+    "name": "Bayadera"
+   },
+   "2": {
+    "id": 2,
+    "name": "Сільпо"
+   },
+   "10": {
+    "id": 10,
+    "name": "Maudau"
+   },
+   "9": {
+    "id": 9,
+    "name": "Fozzy"
+   },
+   "4": {
+    "id": 4,
+    "name": "Okwine"
+   },
+   "5": {
+    "id": 5,
+    "name": "Alcomag"
+   },
+   "16": {
+    "id": 16,
+    "name": "Епіцентр"
+   },
+   "7": {
+    "id": 7,
+    "name": "WineBest"
+   },
+   "17": {
+    "id": 17,
+    "name": "ProVino"
+   }
+  },
+  "products": {
+   "1": [
+    {
+     "id": 32214,
+     "name": "Віскі Johnnie Walker Red Label витримка 4 роки 1 л 40% (5000267013602)",
+     "price": 759,
+     "sellStatus": 1,
+     "isAvailable": true,
+     "filialId": null,
+     "filialAddress": null
+    }
+   ],
+   "18": [
+    {
+     "id": 75925412,
+     "name": "Віскі Johnnie Walker Red label 1л",
+     "price": 759,
+     "sellStatus": 1,
+     "isAvailable": true,
+     "filialId": null,
+     "filialAddress": null
+    }
+   ],
+   "2": [
+    {
+     "id": 12892,
+     "name": "Віскі Johnnie Walker Red Label",
+     "price": 779,
+     "totalProducts": 93,
+     "sellStatus": 1,
+     "isAvailable": true,
+     "filialId": 298,
+     "filialAddress": "просп. Правди, 58, м. Київ"
+    },
+    {
+     "id": 12892,
+     "name": "Віскі Johnnie Walker Red Label",
+     "price": 1399,
+     "totalProducts": 93,
+     "sellStatus": 1,
+     "isAvailable": true,
+     "filialId": 81,
+     "filialAddress": "вул. Басейна, 6, м. Київ"
+    }
+   ],
+   "10": [
+    {
+     "id": 1000506,
+     "name": "Віскі Johnnie Walker Red Label 40% 1 л (10027)",
+     "price": 779,
+     "sellStatus": 0,
+     "isAvailable": false,
+     "filialId": null,
+     "filialAddress": null
+    }
+   ],
+   "9": [
+    {
+     "id": 207562,
+     "name": "Віскі Johnnie Walker Red 40% 1 л",
+     "price": 779,
+     "totalProducts": 1,
+     "sellStatus": 1,
+     "isAvailable": true,
+     "filialId": 929,
+     "filialAddress": "м. Київ"
+    }
+   ],
+   "4": [
+    {
+     "id": 14878,
+     "name": "Віскі Ред Лейбл / Red Label, Johnnie Walker, 40%, 1л",
+     "price": 779,
+     "sellStatus": 1,
+     "isAvailable": true,
+     "filialId": null,
+     "filialAddress": null
+    }
+   ],
+   "5": [
+    {
+     "id": 71318766,
+     "name": "Віскі Johnnie Walker Red Label 1 л",
+     "price": 779,
+     "sellStatus": 1,
+     "isAvailable": true,
+     "filialId": null,
+     "filialAddress": null
+    },
+    {
+     "id": 11168,
+     "name": "Віскі Johnnie Walker Red Label 1 л",
+     "price": 1315,
+     "sellStatus": 0,
+     "isAvailable": true,
+     "filialId": null,
+     "filialAddress": null
+    }
+   ],
+   "16": [
+    {
+     "id": 24576511,
+     "name": "Віскі Johnnie Walker Red label 4 роки витримки 1 л",
+     "price": 759,
+     "totalProducts": 10,
+     "sellStatus": 1,
+     "isAvailable": true,
+     "filialId": 1305,
+     "filialAddress": "Київ, вул. Братиславська, 11, Київ"
+    },
+    {
+     "id": 24576511,
+     "name": "Віскі Johnnie Walker Red label 4 роки витримки 1 л",
+     "price": 759,
+     "totalProducts": 10,
+     "sellStatus": 1,
+     "isAvailable": true,
+     "filialId": 1313,
+     "filialAddress": "Київ, Дніпровська наб., 13-В, Київ"
+    }
+   ],
+   "7": [
+    {
+     "id": 212,
+     "name": "Віскі Johnnie Walker Red label 1 л",
+     "price": 978,
+     "sellStatus": 1,
+     "isAvailable": true,
+     "filialId": null,
+     "filialAddress": null
+    }
+   ],
+   "17": [
+    {
+     "id": 35127615,
+     "name": "Віскі Johnnie Walker, Red Label / Джонні Вокер, Ред Лейбл, 40%, 1 л",
+     "price": 979,
+     "sellStatus": 1,
+     "isAvailable": true,
+     "filialId": null,
+     "filialAddress": null
+    }
+   ]
+  }
+ }
+}

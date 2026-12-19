@@ -66,8 +66,11 @@ class Url extends Model
     /** A price from another site below this part of the last price needs a second check. */
     protected const float VERY_LOW_PRICE = 0.4;
 
-    /** Less than a day, because daily checks do not run at exactly the same minute. */
-    protected const int CONFIRM_AFTER_HOURS = 20;
+    /**
+     * Less than a day, because daily checks do not run at exactly the same minute. Long
+     * enough for BADSELLER's nightly update, so the second check reads a new answer.
+     */
+    protected const int CONFIRM_AFTER_HOURS = 23;
 
     protected const int OLD_SOURCE_DAYS = 30;
 

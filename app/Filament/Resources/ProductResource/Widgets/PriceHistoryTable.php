@@ -232,7 +232,11 @@ class PriceHistoryTable extends Widget implements HasForms, HasTable
                 TextColumn::make('unit_price')->label(__('Unit price'))->alignEnd()->extraAttributes(['class' => 'tabular-nums'])
                     ->formatStateUsing(fn (Price $record): string => $this->formatPrice($record, 'unit_price')),
                 TextColumn::make('source')->label(__('Source'))->badge()->color('gray')
-                    ->formatStateUsing(fn (?string $state): string => $state === Price::SOURCE_ARCHIVE ? __('Internet Archive') : (string) $state)
+                    ->formatStateUsing(fn (?string $state): string => match ($state) {
+                        Price::SOURCE_ARCHIVE => __('Internet Archive'),
+                        Price::SOURCE_BADSELLER => 'BADSELLER',
+                        default => (string) $state,
+                    })
                     ->placeholder('—'),
             ])
             ->headerActions([
@@ -240,7 +244,7 @@ class PriceHistoryTable extends Widget implements HasForms, HasTable
                     ->requiresConfirmation()
                     ->modalIcon('heroicon-o-clock')
                     ->modalHeading(__('Import old prices?'))
-                    ->modalDescription(__('PriceBuddy sends the address of each store page of this product to the Internet Archive (web.archive.org) and reads prices from old copies of those pages, for the days before your first check. It runs in the background and can take several minutes. Imported prices are marked and never send alerts.'))
+                    ->modalDescription(__('PriceBuddy reads prices for the days before your first check. For Rozetka they come from the price history of BADSELLER. For other stores, PriceBuddy sends the address of each store page to the Internet Archive (web.archive.org) and reads old copies of those pages. It runs in the background and can take several minutes. Imported prices are marked and never send alerts.'))
                     ->modalSubmitActionLabel(__('Import'))
                     ->action(function (): void {
                         Gate::forUser($this->actor())->authorize('update', $this->getRecord());
@@ -256,7 +260,7 @@ class PriceHistoryTable extends Widget implements HasForms, HasTable
                     ->requiresConfirmation()
                     ->mountUsing(fn () => $this->prepareDeletion($this->importedPriceIds()))
                     ->modalHeading(fn (): string => __('Delete :count imported prices?', ['count' => $this->pendingDeletionCount]))
-                    ->modalDescription(__('This removes every price imported from the Internet Archive and recalculates the chart and statistics. Prices that PriceBuddy checked itself are kept.'))
+                    ->modalDescription(__('This removes every imported price and recalculates the chart and statistics. Prices that PriceBuddy checked itself are kept.'))
                     ->modalSubmitActionLabel(__('Delete records'))
                     ->action(fn () => $this->deleteConfirmed()),
             ])
@@ -516,14 +520,14 @@ class PriceHistoryTable extends Widget implements HasForms, HasTable
     }
 
     /**
-     * The ids of this product's prices imported from the Internet Archive.
+     * The ids of this product's imported prices.
      *
      * @return array<int, int>
      */
     public function importedPriceIds(): array
     {
         return app(PriceHistoryCleanup::class)->query($this->actor(), $this->getRecord())
-            ->where('prices.source', Price::SOURCE_ARCHIVE)
+            ->whereNotNull('prices.source')
             ->pluck('prices.id')
             ->map(fn ($id): int => (int) $id)
             ->all();

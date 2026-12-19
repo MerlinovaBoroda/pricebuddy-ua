@@ -114,7 +114,8 @@ To seed only Ukrainian stores on a new installation, set
 
 Rozetka answers automated requests with a Cloudflare check. PriceBuddy does not try to get
 around it. It reads the price from [BADSELLER](https://badseller.net), a public site that
-records Rozetka prices, and never sends a request to Rozetka. Paste an ordinary Rozetka
+records Rozetka prices, with the permission of its owner, and never sends a request to
+Rozetka. Paste an ordinary Rozetka
 link, also from a section such as `hard.rozetka.com.ua`.
 
 * The price is the ordinary one, not the price with the Rozetka card.
@@ -123,9 +124,28 @@ link, also from a section such as `hard.rozetka.com.ua`.
 * A product that BADSELLER does not have cannot be tracked. You see this when you add it.
 * BADSELLER sometimes records a wrong price. A price below 40% of the last one is saved
   only when a check about a day later still shows a very low price.
-* PriceBuddy reads a page at most once in 6 hours, also with a shorter check interval.
+* BADSELLER updates its prices once a day, at about 01:00 in Kyiv. PriceBuddy asks for a
+  product at most once between two updates, also with a shorter check interval or
+  **Check now**, and waits 5 seconds between requests.
+* **Import old prices** on the price history tab reads the history that BADSELLER has for
+  the last year.
+* PriceBuddy uses the API of the BADSELLER site. It is not a public API and can change.
+  Then the check fails with a message, and no wrong price is saved.
 * **Find stores** does not find Rozetka products. Add the link yourself.
-* To turn it off, use **Settings > Scraping > Scraper providers > Rozetka (BADSELLER)**.
+* To turn it off, use **Settings > Scraping > Scraper providers > BADSELLER**.
+
+### Alcohol
+
+BADSELLER also has cards that compare the price of a drink in several shops, such as
+Rozetka, Сільпо, MAUDAU, Епіцентр and OKWINE. Open a card on
+[badseller.net/alcohol](https://badseller.net/alcohol) and paste its link.
+
+* Without a variant, the price is the lowest one in stock in any shop.
+* To follow one shop, choose it as the variant of the URL. Add the link again with another
+  variant to compare shops.
+* The prices are for Kyiv. A shop with several branches gives its lowest price.
+* The cards have no price history, so there are no old prices to import.
+* If the store BADSELLER is missing, run `buddy:create-stores ukraine` as above.
 
 ### Stores that do not work
 

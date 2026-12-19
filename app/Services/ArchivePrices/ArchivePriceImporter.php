@@ -7,9 +7,13 @@ use App\Models\Price;
 use App\Models\Url;
 use App\Services\Helpers\CurrencyHelper;
 use App\Services\SchemaOrgService;
+use App\Services\Scrapers\Providers\Badseller\BadsellerProvider;
+use App\Services\Scrapers\Providers\Badseller\BadsellerScraper;
+use App\Services\Scrapers\Providers\ScraperProviderRegistry;
 use App\Services\StrategyExtractor;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
+use Closure;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -20,7 +24,8 @@ use Jez500\WebScraperForLaravel\WebScraperFake;
 use Throwable;
 
 /**
- * Imports old prices of one listing from copies of its page in the Internet Archive.
+ * Imports old prices of one listing: for Rozetka from the price history of BADSELLER, for
+ * other stores from copies of the page in the Internet Archive.
  *
  * Only days before the listing's first own check are filled, one price a day. Prices
  * are saved quietly, so they send no alerts. The caller rebuilds the product caches.
@@ -32,6 +37,9 @@ class ArchivePriceImporter
 
     /** A price above this many times the listing's usual price is a wrong reading. */
     public const float HIGH_FACTOR = 2.5;
+
+    /** From this many prices on, a BADSELLER history counts for the usual price too. */
+    protected const int MIN_HISTORY = 5;
 
     /** Stop a listing after this many failed copies in a row. */
     protected const int MAX_FAILURES_IN_A_ROW = 3;
@@ -69,11 +77,39 @@ class ArchivePriceImporter
             ->map(fn ($date): string => Carbon::parse($date)->toDateString())
             ->flip();
 
+        $isFree = fn (CarbonInterface $date): bool => $date->gte($from)
+            && $date->lt($until)
+            && ! $taken->has($date->toDateString());
+
+        if ($store->scraper_service === BadsellerProvider::KEY) {
+            $found = $this->badsellerHistory($url, $result)->filter(fn (array $item): bool => $isFree($item['date']))->values()->all();
+            $source = Price::SOURCE_BADSELLER;
+        } else {
+            $found = $this->pricesOnCopies($url, $from, $until, $isFree, $result);
+            $source = Price::SOURCE_ARCHIVE;
+        }
+
+        $found = $this->withoutWrongPrices($found, $url, $result, $source);
+
+        foreach ($found as $item) {
+            $this->save($url, $item['price'], $item['date'], $source);
+            $result->saved++;
+        }
+
+        return $result;
+    }
+
+    /**
+     * The prices on the copies of the listing's page in the Internet Archive.
+     *
+     * @param  Closure(CarbonInterface): bool  $isFree  Whether a day can get an old price.
+     * @return array<int, array{date: Carbon, price: float}>
+     */
+    protected function pricesOnCopies(Url $url, CarbonInterface $from, CarbonInterface $until, Closure $isFree, ArchiveImportResult $result): array
+    {
         $copies = $this->listCopies($url->url, $from, $until->copy()->subDay(), $result);
 
-        $copies = $copies->reject(fn (array $copy): bool => $copy['date']->lt($from)
-            || $copy['date']->gte($until)
-            || $taken->has($copy['date']->toDateString()));
+        $copies = $copies->filter(fn (array $copy): bool => $isFree($copy['date']));
         $copies = $this->spread($copies->values(), (int) config('price_buddy.archive_import.max_copies', 30));
 
         $found = [];
@@ -106,14 +142,41 @@ class ArchivePriceImporter
             $found[] = ['date' => $copy['date'], 'price' => $price];
         }
 
-        $found = $this->withoutWrongPrices($found, $url, $result);
+        return $found;
+    }
 
-        foreach ($found as $item) {
-            $this->save($url, $item['price'], $item['date']);
-            $result->saved++;
+    /**
+     * The price history that BADSELLER keeps for a Rozetka product, one price a day. It
+     * comes with the answer for today's price, so it usually needs no request. Alcohol
+     * cards have no history.
+     *
+     * @return Collection<int, array{date: Carbon, price: float}>
+     */
+    protected function badsellerHistory(Url $url, ArchiveImportResult $result): Collection
+    {
+        if (BadsellerProvider::productNumber($url->url) === null) {
+            return collect();
         }
 
-        return $result;
+        $provider = resolve(ScraperProviderRegistry::class)->get(BadsellerProvider::KEY);
+        $answer = $provider?->isEnabled() ? json_decode($provider->makeScraper()->from($url->url)->get()->getBody(), true) : null;
+
+        if (! is_array($answer)) {
+            $result->stopReason = ArchiveImportResult::STOP_BADSELLER;
+
+            return collect();
+        }
+
+        return collect($answer['history'] ?? [])
+            ->map(fn (array $record): array => [
+                // A record has the midnight that starts its day in Kyiv. Noon keeps the
+                // same day in the time zones near it.
+                'date' => Carbon::parse($record['date'])->setTimezone(BadsellerScraper::TIMEZONE)->setTime(12, 0)->setTimezone(config('app.timezone')),
+                'price' => (float) $record['price'],
+            ])
+            // Of two records on one day, the later one counts.
+            ->keyBy(fn (array $item): string => $item['date']->toDateString())
+            ->values();
     }
 
     /**
@@ -253,10 +316,14 @@ class ArchivePriceImporter
      * @param  array<int, array{date: Carbon, price: float}>  $found
      * @return array<int, array{date: Carbon, price: float}>
      */
-    protected function withoutWrongPrices(array $found, Url $url, ArchiveImportResult $result): array
+    protected function withoutWrongPrices(array $found, Url $url, ArchiveImportResult $result, string $source): array
     {
         $usual = $this->median($url->prices()->whereNull('prices.source')->reorder()->latest('created_at')->limit(60)->pluck('scraped_price')
-            ->map(fn ($price): float => (float) $price)->filter(fn (float $price): bool => $price > 0)->all());
+            ->map(fn ($price): float => (float) $price)->filter(fn (float $price): bool => $price > 0)
+            // A long history says more about the usual price than the first few checks, eg
+            // when the product was added during a sale.
+            ->merge($source === Price::SOURCE_BADSELLER && count($found) >= self::MIN_HISTORY ? array_column($found, 'price') : [])
+            ->all());
 
         $kept = [];
         foreach ($found as $item) {
@@ -318,7 +385,7 @@ class ArchivePriceImporter
      * Save one old price the way a check saves it, without events: an imported price is
      * not news, so it sends no alert.
      */
-    protected function save(Url $url, float $pagePrice, Carbon $date): void
+    protected function save(Url $url, float $pagePrice, Carbon $date, string $source): void
     {
         $store = $url->store;
         $priceFactor = $url->price_factor ?: 1;
@@ -333,7 +400,7 @@ class ArchivePriceImporter
             'price_factor' => $priceFactor,
             'price_adjustments' => $adjusted?->toStorageArray(),
             'store_id' => $url->store_id,
-            'source' => Price::SOURCE_ARCHIVE,
+            'source' => $source,
         ]);
         $price->created_at = $date;
         $price->updated_at = now();

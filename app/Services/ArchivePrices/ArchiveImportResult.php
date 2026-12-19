@@ -13,6 +13,9 @@ class ArchiveImportResult
     /** Several copies in a row could not be read. */
     public const string STOP_UNREACHABLE = 'unreachable';
 
+    /** BADSELLER did not give the history of a Rozetka product. */
+    public const string STOP_BADSELLER = 'badseller';
+
     public int $saved = 0;
 
     /** Readings outside the price range or far from the usual price. */

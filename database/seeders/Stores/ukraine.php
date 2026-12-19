@@ -379,4 +379,31 @@ return [
             'scraper_service' => BadsellerProvider::KEY,
         ]),
     ],
+    [
+        // Alcohol cards: one card has the prices of several shops, such as Rozetka and Сільпо.
+        'name' => 'BADSELLER',
+        'slug' => 'badseller',
+        'domains' => [
+            ['domain' => 'badseller.net'],
+            ['domain' => 'www.badseller.net'],
+        ],
+        'scrape_strategy' => [
+            'title' => $schemaOrg,
+            'price' => $schemaOrg,
+            'image' => $schemaOrg,
+            'availability' => $schemaOrg,
+            // The shop is the variant. Without one, the price is the lowest in stock.
+            'variants' => [
+                'type' => VariantSourceType::Json->value,
+                'path' => 'shops',
+                'options' => ['name'],
+                'price' => 'price',
+                'id' => 'id',
+                'availability' => 'in_stock',
+            ],
+        ],
+        'settings' => $settings('https://badseller.net/alcohol/3-viski-johnnie-walker-red-label-vitrimka-4-roki-1-l-40-5000267013602', [
+            'scraper_service' => BadsellerProvider::KEY,
+        ]),
+    ],
 ];
