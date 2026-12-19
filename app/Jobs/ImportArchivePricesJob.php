@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 /**
- * Imports old prices of a product from the Internet Archive, one listing a job, so a
+ * Imports old prices of a product (see ArchivePriceImporter), one listing a job, so a
  * slow archive cannot run into the job timeout. The user gets one notice at the end.
  */
 class ImportArchivePricesJob implements ShouldQueue

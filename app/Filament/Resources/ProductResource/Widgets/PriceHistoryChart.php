@@ -94,7 +94,7 @@ class PriceHistoryChart extends ChartWidget
                 'data' => $data,
                 'backgroundColor' => 'rgba('.$color.', 0.4)',
                 'borderColor' => 'rgba('.$color.', 0.9)',
-                // Prices imported from the Internet Archive are drawn as hollow points.
+                // Imported prices are drawn as hollow points.
                 'pointBackgroundColor' => $imported === [] ? 'rgba('.$color.', 0.4)' : collect($data)->keys()
                     ->map(fn (string $date): string => isset($imported[$date]) ? 'rgba(0, 0, 0, 0)' : 'rgba('.$color.', 0.4)')
                     ->all(),
@@ -168,7 +168,7 @@ class PriceHistoryChart extends ChartWidget
     }
 
     /**
-     * The days with a price imported from the Internet Archive, by listing.
+     * The days with an imported price, by listing.
      *
      * @param  list<int>  $urlIds
      * @return array<int, array<string, true>>
@@ -182,7 +182,7 @@ class PriceHistoryChart extends ChartWidget
         $days = [];
         Price::query()
             ->whereIn('url_id', $urlIds)
-            ->where('source', Price::SOURCE_ARCHIVE)
+            ->whereNotNull('source')
             ->get(['url_id', 'created_at'])
             ->each(function (Price $price) use (&$days): void {
                 $days[(int) $price->url_id][$price->created_at->toDateString()] = true;

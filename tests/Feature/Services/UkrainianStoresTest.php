@@ -329,7 +329,7 @@ class UkrainianStoresTest extends TestCase
 
     public function test_presets_use_hryvnia_the_expected_scraper_and_match_both_hosts(): void
     {
-        $this->assertSame(14, Store::count());
+        $this->assertSame(15, Store::count());
 
         foreach (Store::all() as $store) {
             $this->assertSame('uk_UA', $store->locale, $store->slug);
@@ -337,7 +337,7 @@ class UkrainianStoresTest extends TestCase
             $this->assertSame(
                 match ($store->slug) {
                     'makeup' => ScraperService::Api->value,
-                    'rozetka' => BadsellerProvider::KEY,
+                    'rozetka', 'badseller' => BadsellerProvider::KEY,
                     default => ScraperService::Http->value,
                 },
                 $store->scraper_service,

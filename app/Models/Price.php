@@ -40,6 +40,9 @@ class Price extends Model
      */
     public const string SOURCE_ARCHIVE = 'archive';
 
+    /** A price imported from the price history of BADSELLER. Same rules as above. */
+    public const string SOURCE_BADSELLER = 'badseller';
+
     protected $guarded = [];
 
     protected $casts = [

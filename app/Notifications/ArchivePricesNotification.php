@@ -11,7 +11,7 @@ use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
 
 /**
- * The result of one import of old prices from the Internet Archive.
+ * The result of one import of old prices.
  */
 class ArchivePricesNotification extends Notification
 {
@@ -35,8 +35,8 @@ class ArchivePricesNotification extends Notification
 
         $lines = array_filter([
             $result->saved > 0
-                ? trans_choice('Imported :count old price from the Internet Archive.|Imported :count old prices from the Internet Archive.', $result->saved, ['count' => $result->saved])
-                : __('No old prices were found in the Internet Archive.'),
+                ? trans_choice('Imported :count old price.|Imported :count old prices.', $result->saved, ['count' => $result->saved])
+                : __('No old prices were found.'),
             $result->rejected > 0
                 ? trans_choice(':count price was skipped as far from the usual price.|:count prices were skipped as far from the usual price.', $result->rejected, ['count' => $result->rejected])
                 : null,
@@ -46,6 +46,7 @@ class ArchivePricesNotification extends Notification
             match ($result->stopReason) {
                 ArchiveImportResult::STOP_RATE_LIMITED => __('The Internet Archive asked to slow down, so the import stopped. Try again later.'),
                 ArchiveImportResult::STOP_UNREACHABLE => __('The Internet Archive did not answer, so the import stopped. Try again later.'),
+                ArchiveImportResult::STOP_BADSELLER => __('BADSELLER did not give its price history. Try again later.'),
                 default => null,
             },
         ]);
